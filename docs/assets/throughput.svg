@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 392" width="1200" height="392" role="img" aria-labelledby="title desc">
+<title id="title">Throughput example · Widar3</title><desc id="desc">Independent measurements on one RTX 6000D. Each ratio divides the original time by the updated time.</desc>
+<defs>
+<linearGradient id="sky" x2="1" y2="0.45"><stop stop-color="#0a1a32"/><stop offset="1" stop-color="#10274a"/></linearGradient>
+</defs>
+<rect width="1200" height="392" rx="18" fill="url(#sky)"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<text x="42" y="54" font-size="32" fill="#ffffff" font-weight="700" letter-spacing="0" text-anchor="start">Throughput example  /  Widar3</text>
+<text x="1156" y="52" font-size="17" fill="#b1c6e9" font-weight="700" letter-spacing="1.5" text-anchor="end">1× = ORIGINAL THROUGHPUT</text>
+<path d="M42 78H1156" stroke="#375073"/>
+<path d="M394 107V338" stroke="#3c5579" stroke-dasharray="3 5"/>
+<text x="394" y="366" font-size="18" fill="#9ab4d9" font-weight="400" letter-spacing="0" text-anchor="middle">0×</text>
+<path d="M484 107V338" stroke="#3c5579" stroke-dasharray="3 5"/>
+<text x="484" y="366" font-size="18" fill="#d1dff9" font-weight="400" letter-spacing="0" text-anchor="middle">1×</text>
+<path d="M574 107V338" stroke="#3c5579" stroke-dasharray="3 5"/>
+<text x="574" y="366" font-size="18" fill="#9ab4d9" font-weight="400" letter-spacing="0" text-anchor="middle">2×</text>
+<path d="M664 107V338" stroke="#3c5579" stroke-dasharray="3 5"/>
+<text x="664" y="366" font-size="18" fill="#9ab4d9" font-weight="400" letter-spacing="0" text-anchor="middle">3×</text>
+<path d="M754 107V338" stroke="#3c5579" stroke-dasharray="3 5"/>
+<text x="754" y="366" font-size="18" fill="#9ab4d9" font-weight="400" letter-spacing="0" text-anchor="middle">4×</text>
+<path d="M844 107V338" stroke="#3c5579" stroke-dasharray="3 5"/>
+<text x="844" y="366" font-size="18" fill="#9ab4d9" font-weight="400" letter-spacing="0" text-anchor="middle">5×</text>
+<path d="M934 107V338" stroke="#3c5579" stroke-dasharray="3 5"/>
+<text x="934" y="366" font-size="18" fill="#9ab4d9" font-weight="400" letter-spacing="0" text-anchor="middle">6×</text>
+<path d="M1024 107V338" stroke="#3c5579" stroke-dasharray="3 5"/>
+<text x="1024" y="366" font-size="18" fill="#9ab4d9" font-weight="400" letter-spacing="0" text-anchor="middle">7×</text>
+<text x="42" y="132" font-size="24" fill="#f1f5ff" font-weight="700" letter-spacing="0" text-anchor="start">Data loading</text>
+<text x="42" y="159" font-size="19" fill="#b1c6e9" font-weight="400" letter-spacing="0" text-anchor="start">306.31 ms → 44.87 ms</text>
+<rect x="394" y="121" width="630" height="28" rx="6" fill="#263d61"/><rect x="394" y="121" width="614.40" height="28" rx="6" fill="#64f0d8"/>
+<text x="1158" y="145" font-size="31" fill="#64f0d8" font-weight="700" letter-spacing="0" text-anchor="end">6.83×</text>
+<text x="42" y="219" font-size="24" fill="#f1f5ff" font-weight="700" letter-spacing="0" text-anchor="start">Training step</text>
+<text x="42" y="246" font-size="19" fill="#b1c6e9" font-weight="400" letter-spacing="0" text-anchor="start">309.95 ms → 132.75 ms</text>
+<rect x="394" y="208" width="630" height="28" rx="6" fill="#263d61"/><rect x="394" y="208" width="210.13" height="28" rx="6" fill="#78bbff"/>
+<text x="1158" y="232" font-size="31" fill="#78bbff" font-weight="700" letter-spacing="0" text-anchor="end">2.33×</text>
+<text x="42" y="306" font-size="24" fill="#f1f5ff" font-weight="700" letter-spacing="0" text-anchor="start">Repeated evaluation</text>
+<text x="42" y="333" font-size="19" fill="#b1c6e9" font-weight="400" letter-spacing="0" text-anchor="start">3.4865 s → 1.1533 s</text>
+<rect x="394" y="295" width="630" height="28" rx="6" fill="#263d61"/><rect x="394" y="295" width="272.08" height="28" rx="6" fill="#b5a0ff"/>
+<text x="1158" y="319" font-size="31" fill="#b5a0ff" font-weight="700" letter-spacing="0" text-anchor="end">3.02×</text>
+<path d="M484 104V339" stroke="#fff" stroke-width="2" stroke-opacity=".9"/>
+</g></svg>

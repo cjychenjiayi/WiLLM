@@ -6,7 +6,7 @@ Start with [NTU-Fi HAR](dataloaders/NTU_Datasets/HAR/README.md). It has six clas
 
 ## Citing WiCount, WiFall and WiGesture
 
-These three datasets cover five WiLLM tasks. Please cite the original paper for each dataset you use. **[Zijian Zhao](https://zijianzhao.netlify.app/)** and **[Guangxu Zhu](https://sites.google.com/view/guangxuzhu/)** coauthored all three papers. The [AI-RAN collection guide](dataloaders/AI_RAN_Datasets/README.md) links each task to its paper and BibTeX.
+The [AI-RAN collection guide](dataloaders/AI_RAN_Datasets/README.md) links each task to its paper and BibTeX.
 
 ## Eight sources for ten tasks
 

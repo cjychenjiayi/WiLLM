@@ -8,8 +8,6 @@ If you use **WiGesture**, please cite the original **CSI-BERT** paper.
 
 **[Finding the Missing Data: A BERT-Inspired Approach Against Package Loss in Wireless Sensing](https://doi.org/10.1109/INFOCOMWKSHPS61880.2024.10620769)**
 
-**[Zijian Zhao](https://zijianzhao.netlify.app/)**, Tingwei Chen, Fanyi Meng, Hang Li, Xiaoyang Li, and **[Guangxu Zhu](https://sites.google.com/view/guangxuzhu/)**
-
 *IEEE INFOCOM Workshops, 2024*
 
 <details>

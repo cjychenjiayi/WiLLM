@@ -8,8 +8,6 @@ If you use **WiCount**, please cite the original **CSI-BERT2** paper.
 
 **[CSI-BERT2: A BERT-Inspired Framework for Efficient CSI Prediction and Classification in Wireless Communication and Sensing](https://doi.org/10.1109/tmc.2025.3640420)**
 
-**[Zijian Zhao](https://zijianzhao.netlify.app/)**, Fanyi Meng, Zhonghao Lyu, Hang Li, Xiaoyang Li, and **[Guangxu Zhu](https://sites.google.com/view/guangxuzhu/)**
-
 *IEEE Transactions on Mobile Computing, 2026*
 
 <details>

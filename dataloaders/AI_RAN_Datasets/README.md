@@ -4,7 +4,7 @@
 
 ## Original papers
 
-Please cite the paper for each dataset you use. **[Zijian Zhao](https://zijianzhao.netlify.app/)** is the first author of all three papers, and **[Guangxu Zhu](https://sites.google.com/view/guangxuzhu/)** is a coauthor. Each dataset guide opens with the full author list and a copyable BibTeX entry.
+Each dataset guide includes the paper and BibTeX entry.
 
 | Download and citation | WiLLM tasks | Original paper | Train | Test |
 | --- | --- | --- | ---: | ---: |

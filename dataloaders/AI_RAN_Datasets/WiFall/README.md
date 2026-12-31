@@ -8,8 +8,6 @@ If you use **WiFall**, please cite the original **KNN-MMD** paper.
 
 **[KNN-MMD: Cross Domain Wireless Sensing via Local Distribution Alignment](https://doi.org/10.1109/tmc.2025.3644902)**
 
-**[Zijian Zhao](https://zijianzhao.netlify.app/)**, Zhijie Cai, Tingwei Chen, Xiaoyang Li, Hang Li, Qimei Chen, and **[Guangxu Zhu](https://sites.google.com/view/guangxuzhu/)**
-
 *IEEE Transactions on Mobile Computing, 2026*
 
 <details>

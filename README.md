@@ -5,24 +5,29 @@
 <p align="center">Jiayi Chen · Weiting Ou · Guangxu Zhu</p>
 
 <p align="center">
-  <a href="https://arxiv.org/abs/2607.09727">Paper</a> ·
-  <a href="#acknowledgments">Acknowledgments</a> ·
+  <a href="https://doi.org/10.1109/MCOM.001.2600216">IEEE ComMag</a> ·
+  <a href="https://arxiv.org/abs/2607.09727">arXiv</a> ·
   <a href="#willm-10-updates">Updates</a> ·
+  <a href="#acknowledgments">Acknowledgments</a> ·
   <a href="#using-willm">Model</a> ·
-  <a href="#widar3-performance">Performance</a> ·
-  <a href="DATASETS.md">Downloads &amp; citations</a> ·
-  <a href="#citation">Citation</a>
+  <a href="DATASETS.md">Datasets</a> ·
+  <a href="#citation">Citation</a> ·
+  <a href="#infrastructure-performance">Speed</a>
 </p>
 
 WiLLM learns from WiFi channel state information (CSI) across ten sensing tasks. Each task has its own encoder and classifier. All ten share a transformer during pretraining.
 
-**Start here** · [Build Widar3 from raw CSI](dataloaders/Widar3/README.md#build-the-willm-hdf5) · [Inference code](willm.py) · [Evaluate Widar3](evaluate_widar.py)
+## WiLLM 1.0 updates
+
+**Version 1.0 focuses on data loading, training and inference.** For example, on Widar3 the updated pipeline delivered **6.83×** the data loading throughput, **2.33×** the training throughput and **3.02×** the repeated evaluation throughput in [separate benchmarks](#infrastructure-performance).
+
+- **Data preparation.** [Build Widar3 from raw CSI](dataloaders/Widar3/README.md#build-the-willm-hdf5) with Python and an optional C++ filter. The builder pairs each signal with its filename label and checks that train and test events are disjoint.
+- **Training.** The experimental training loop reads cached HDF5 blocks and uses BF16 mixed precision with fused AdamW.
+- **Inference.** [Load the model](willm.py) with Safetensors. A linear classifier reads the final summary token. The [Widar3 evaluator](evaluate_widar.py) can reuse pooled inputs across checkpoints.
 
 ## Acknowledgments
 
-Special thanks to **[Zijian Zhao](https://zijianzhao.netlify.app/)** and **[Haolong Chen](https://ifreasonable.github.io/)**. We encourage you to explore their publications and cite the work you build on.
-
-Five of WiLLM’s ten tasks use datasets introduced in papers by **Zijian Zhao**, **[Guangxu Zhu](https://sites.google.com/view/guangxuzhu/)** and their coauthors. If you use these datasets, please cite the corresponding papers.
+We thank our collaborators for their help with the research and manuscript, and the dataset providers for sharing their recordings.
 
 | Dataset | Original paper | Citation |
 | --- | --- | --- |
@@ -30,19 +35,15 @@ Five of WiLLM’s ten tasks use datasets introduced in papers by **Zijian Zhao**
 | **[WiFall](dataloaders/AI_RAN_Datasets/WiFall/README.md)** | **[KNN-MMD](https://doi.org/10.1109/tmc.2025.3644902)** · IEEE TMC, 2026 | [BibTeX](dataloaders/AI_RAN_Datasets/WiFall/README.md#what-to-cite) |
 | **[WiGesture](dataloaders/AI_RAN_Datasets/WiGesture/README.md)** | **[CSI-BERT](https://doi.org/10.1109/INFOCOMWKSHPS61880.2024.10620769)** · IEEE INFOCOM Workshops, 2024 | [BibTeX](dataloaders/AI_RAN_Datasets/WiGesture/README.md#what-to-cite) |
 
-## WiLLM 1.0 updates
+## Paper overview
 
-**Version 1.0 focuses on training and inference infrastructure.** We measured how long it takes to load CSI, update the model and evaluate a saved checkpoint. The largest dataset, Widar3, serves as the timing benchmark.
+![Figure 1 from the WiLLM paper. A shared CSI representation connects different WiFi devices and environments to multiple sensing tasks.](docs/assets/paper-overview.png)
 
-- **6.83× higher data loading throughput on Widar3.** The loader caches blocks aligned with the source HDF5 file. Subsequent runs memory-map those blocks.
-- **2.33× higher training throughput on Widar3.** The updated loop uses BF16 mixed precision and fused AdamW. [See the measurements](#widar3-performance).
-- **3.02× higher throughput for repeated Widar3 evaluation.** A second cache stores the model inputs after temporal pooling. All 52,906 predictions matched the reference run.
-- **Smaller classifiers.** Each classifier reads one 256-dimensional summary token. The 22-class Widar3 classifier has 5,654 parameters, including biases.
-- **Recording-aware splits.** WiFall windows that share frames stay together. Widar3 keeps all receiver views of the same gesture event on one side of the split.
+*Conceptual diagram from Figure 1 of the [WiLLM preprint](https://arxiv.org/pdf/2607.09727#page=2). Task-specific encoders map recordings from different devices into a shared representation.*
 
 ## Using WiLLM
 
-This release includes the Widar3 preprocessing code and split indices, the ten-task inference model and the Widar3 evaluator. Model weights and datasets are separate from this Git repository. Training scripts are outside this release.
+This release includes the Widar3 preprocessing code and split indices, the ten-task inference model and the Widar3 evaluator. The WiLLM weights used in the examples have not been released. Datasets are distributed separately. The joint pretraining loop is separate from this release.
 
 **Choose a checkpoint.** Use the joint checkpoint to switch among all ten tasks. For a single task, use its fine-tuned checkpoint. Each fine-tuning run starts from the same joint weights and updates the shared transformer, the selected encoder and its classifier.
 
@@ -56,15 +57,15 @@ The examples use `./WiLLM-1.0` as the local model directory. Place the joint `co
 
 ### Example · NTU-Fi activity recognition
 
-Start with the [NTU-Fi HAR download and file check](dataloaders/NTU_Datasets/HAR/README.md). The first test file in sorted order is `test_amp/box/box16.mat`. The joint checkpoint predicted **box** for this recording before task-specific fine-tuning.
+Start with the [NTU-Fi HAR download and file check](dataloaders/NTU_Datasets/HAR/README.md). The first test file in sorted order is `test_amp/box/box16.mat`. The banner plots six channels from this recording. The figure below follows the same sample through the joint checkpoint. [Sample, checksums and plotting instructions](docs/visualizations.md) · [Plotting code](visualize.py)
+
+![NTU-Fi HAR input, temporal CNN activations and final 256-dimensional transformer token](docs/assets/inside-willm.svg)
+
+*Time runs left to right in the first two panels. We average adjacent cells and scale each row for display. The grid on the right shows the 256 values of the final token after the shared transformer.*
 
 ```bash
 python willm.py --model ./WiLLM-1.0 --task NTUHAR \
   --input wifi_data/NTU-Fi_HAR/test_amp/box/box16.mat
-```
-
-```json
-{"task": "NTUHAR", "variant": "joint", "class_id": 0, "label": "box"}
 ```
 
 Add `--finetuned` to use the NTUHAR checkpoint or `--device cuda` for GPU inference.
@@ -75,7 +76,6 @@ Add `--finetuned` to use the NTUHAR checkpoint or `--device cuda` for GPU infere
 | Read the MATLAB field | `CSIamp` with shape `[342, 2000]` |
 | Select the first 114 channels and every eighth time step | `CSIamp[:114, ::8].T` with shape `[250, 114]` |
 | Normalize, add a batch dimension and classify | `[1, 250, 114]` → six logits |
-| Decode the largest logit | Class `0` → `box` |
 
 The class order is `box`, `circle`, `clean`, `fall`, `run`, `walk`. The [dataset guide](dataloaders/NTU_Datasets/HAR/README.md) includes the preprocessing constants and a runnable input check.
 
@@ -107,39 +107,6 @@ The shared GPT-style transformer has four layers and four attention heads per la
 
 </details>
 
-## Widar3 performance
-
-These measurements cover the experimental training and evaluation pipeline on one NVIDIA RTX 6000D. The standalone evaluator reads a new HDF5 file directly when building its cache. Pretraining combines classification and CSI reconstruction. The inference path skips reconstruction, loss computation and the attention cache.
-
-| Measurement | Original | Updated | Change |
-| --- | ---: | ---: | ---: |
-| Load 1,024 examples | 306.31 ms | 44.87 ms | 6.83× faster |
-| Training step | 309.95 ms | 132.75 ms | 2.33× faster |
-| Peak GPU memory allocated during training | 18.86 GiB | 11.67 GiB | 38.1% less |
-| Classify one batch | 33.42 ms | 30.67 ms | 8.2% less time |
-
-<details>
-<summary>Timing protocol and equivalence checks</summary>
-
-These are separate development benchmarks on Widar3. They measure individual operations with warm data. Building the cache and running a full ten-task experiment are outside the timed region.
-
-- **Loading** used eight batches of 128 from one block, pinned memory and zero workers on both paths. The table reports the median of five passes. All 1,024 input tensors and class IDs matched exactly.
-- **Training** replayed identical batches of 256. Each run used three warm-up steps and 40 timed steps. The table averages two runs. The original FP32 loop took 309.95 ms per step. The updated loop took 251.95 ms in FP32 and 132.75 ms with BF16 and fused AdamW.
-- **Inference** used the same model and one batch of 128, with five timed repetitions. Both paths produced identical class predictions on that batch.
-
-</details>
-
-### Reusing pooled inputs
-
-The 1.0 checkpoint takes 100 time steps per Widar3 example. Caching those steps avoids reloading and averaging all 1,000 steps on every run. The following timings use the same joint checkpoint and the same split.
-
-| Operation | Existing block cache | Build pooled cache | Reuse pooled cache |
-| --- | ---: | ---: | ---: |
-| Stage 211,585 training examples on the GPU | 15.36 s | 38.48 s | 1.66 s |
-| Evaluate 52,906 test examples | 3.49 s | 12.03 s | 1.15 s |
-
-Repeated evaluation uses the median of six runs per path with FP32, batch size 256 and one RTX 6000D. Staging measures data preparation before training, averaged over two runs. Each cache build was timed once. The prepared training tensors and labels matched exactly. [Benchmark details](docs/performance.md)
-
 ## Datasets and splits
 
 **[Data downloads, preparation and citations](DATASETS.md)** · [BibTeX](docs/datasets.bib)
@@ -159,14 +126,28 @@ The table lists the sample counts used in the WiLLM 1.0 split audit. Paired task
 
 **Split checks.** We fit normalization statistics on training data and reuse them at evaluation. We checked for exact duplicates before temporal pooling. Across all ten tasks, zero complete windows and zero individual frames appeared in both training and test data. A person or environment can appear in both sets.
 
-**Data access.** The authors distribute [WiCount, WiFall and WiGesture](dataloaders/AI_RAN_Datasets/README.md) as CSV recordings. The [Widar3 guide](dataloaders/Widar3/README.md) includes code to rebuild CSI from raw captures and check labels. Rebuilding all 267,035 packed rows preserved the predicted class on all 52,906 test examples for both saved checkpoints.
+**Data access.** The authors distribute [WiCount, WiFall and WiGesture](dataloaders/AI_RAN_Datasets/README.md) as CSV recordings. The [Widar3 guide](dataloaders/Widar3/README.md) includes code to rebuild CSI from raw captures and check labels.
 
 ## Citation
 
-If you use WiLLM, please cite **[The Universal Language of CSI](https://arxiv.org/abs/2607.09727)** by Jiayi Chen, Weiting Ou and **Guangxu Zhu**. Please also credit the [original dataset papers](DATASETS.md) used in your experiments.
+If you use WiLLM, please cite our [IEEE Communications Magazine article](https://doi.org/10.1109/MCOM.001.2600216). The [IEEE Xplore record](https://ieeexplore.ieee.org/document/11717676) lists it as Early Access, published October 1, 2026.
 
 ```bibtex
 @article{chen2026universal,
+  title   = {The Universal Language of {CSI}: Unifying Wireless Sensing Across Devices and Environments},
+  author  = {Chen, Jiayi and Ou, Weiting and Zhu, Guangxu},
+  journal = {IEEE Communications Magazine},
+  year    = {2026},
+  pages   = {1--8},
+  doi     = {10.1109/MCOM.001.2600216}
+}
+```
+
+<details>
+<summary>arXiv preprint · BibTeX</summary>
+
+```bibtex
+@article{chen2026universalpreprint,
   title   = {The Universal Language of {CSI}: Unifying Wireless Sensing Across Devices and Environments},
   author  = {Chen, Jiayi and Ou, Weiting and Zhu, Guangxu},
   journal = {arXiv preprint arXiv:2607.09727},
@@ -174,4 +155,44 @@ If you use WiLLM, please cite **[The Universal Language of CSI](https://arxiv.or
 }
 ```
 
-WiLLM is licensed under the [MIT License](LICENSE). Each dataset remains subject to its provider’s terms. Please cite the original dataset papers when using their data.
+</details>
+
+WiLLM is licensed under the [MIT License](LICENSE). Each dataset remains subject to its provider’s terms. Please cite the [original dataset papers](DATASETS.md) when using their data.
+
+## Infrastructure performance
+
+### Example · Widar3
+
+We measured each operation separately on one NVIDIA RTX 6000D. The chart compares throughput with warm caches. [Timing data](docs/figure-data/widar3-timings.json) · [Plotting code](visualize.py) Each bar uses its own original implementation as the 1× reference.
+
+![Widar3 throughput improvements of 6.83× for loading, 2.33× for training and 3.02× for repeated evaluation](docs/assets/throughput.svg)
+
+| Measurement | Original | Updated | Change |
+| --- | ---: | ---: | ---: |
+| Load 1,024 examples | 306.31 ms | 44.87 ms | 6.83× faster |
+| Training step | 309.95 ms | 132.75 ms | 2.33× faster |
+| Evaluate 52,906 examples with a warm cache | 3.4865 s | 1.1533 s | 3.02× faster |
+| Peak GPU memory allocated during training | 18.86 GiB | 11.67 GiB | 38.1% less |
+| Classify one batch | 33.42 ms | 30.67 ms | 8.2% less time |
+
+<details>
+<summary>Timing protocol and equivalence checks</summary>
+
+Cache construction and full ten-task training are outside the timed region. Pretraining combines classification and CSI reconstruction. Inference skips reconstruction and loss computation.
+
+- **Loading** used eight batches of 128 from one block, pinned memory and zero workers on both paths. The table reports the median of five passes. All 1,024 input tensors and class IDs matched exactly.
+- **Training** replayed identical batches of 256. Each run used three warm-up steps and 40 timed steps. The table averages two runs. The original FP32 loop took 309.95 ms per step. The updated loop took 251.95 ms in FP32 and 132.75 ms with BF16 and fused AdamW.
+- **Inference** used the same model and one batch of 128, with five timed repetitions. Both paths produced identical class predictions on that batch.
+
+</details>
+
+#### Reusing pooled inputs
+
+The 1.0 checkpoint takes 100 time steps per Widar3 example. Caching those steps avoids reloading and averaging all 1,000 steps on every run. The following timings use the same joint checkpoint and the same split.
+
+| Operation | Existing block cache | Build pooled cache | Reuse pooled cache |
+| --- | ---: | ---: | ---: |
+| Stage 211,585 training examples on the GPU | 15.36 s | 38.48 s | 1.66 s |
+| Evaluate 52,906 test examples | 3.49 s | 12.03 s | 1.15 s |
+
+Repeated evaluation uses the median of six runs per path with FP32, batch size 256 and one RTX 6000D. Staging measures data preparation before training, averaged over two runs. Each cache build was timed once using an existing block cache. The standalone evaluator reads HDF5 directly on its first pass, so its initial runtime depends on storage throughput. The prepared training tensors and labels matched exactly. [Benchmark details](docs/performance.md)
