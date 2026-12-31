@@ -106,7 +106,7 @@ The table lists the sample counts used in the WiLLM 1.0 split audit. Paired task
 
 **Split checks.** We fit normalization statistics on training data and reuse them at evaluation. We checked for exact duplicates before temporal pooling. Across all ten tasks, zero complete windows and zero individual frames appeared in both training and test data. A person or environment can appear in both sets.
 
-**Data access.** The authors distribute [WiCount, WiFall and WiGesture](dataloaders/AI_RAN_Datasets/README.md) as CSV recordings. The [Widar3 guide](dataloaders/Widar3/README.md) describes how raw captures become the model’s 100-step inputs.
+**Data access.** The authors distribute [WiCount, WiFall and WiGesture](dataloaders/AI_RAN_Datasets/README.md) as CSV recordings. The [Widar3 guide](dataloaders/Widar3/README.md) includes code to rebuild CSI from raw captures and check labels. Rebuilding all 267,035 packed rows preserved the predicted class on all 52,906 test examples for both saved checkpoints.
 
 ## Citation
 
