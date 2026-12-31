@@ -32,12 +32,13 @@ def main():
     save("ridges", np.rint(255 * scaled.clip(0, 1)).astype(int).tolist())
     if args.model:
         result = encode(raw, args.model)
-        tokens = [result["sequence"][-1], result["summary"], result["classifier"]]
+        tokens = [*result["sequence"], result["summary"], result["classifier"]]
         # Match the README's per-panel range. Each tile represents one feature.
-        save("tokens", [
-            np.rint(20 * (v / np.percentile(abs(v), 98.2)).clip(-1, 1)).astype(int).tolist()
-            for v in tokens
-        ])
+        # Store color indices only. The first 250 grids correspond to individual
+        # time steps. The final two grids describe the full recording.
+        bounds = np.percentile(np.abs(tokens), 98.2, axis=1, keepdims=True)
+        values = np.clip(tokens / bounds, -1, 1)
+        save("tokens", np.rint(20 * values).astype(int).tolist())
 
 
 if __name__ == "__main__":

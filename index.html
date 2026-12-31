@@ -8,6 +8,7 @@
       name="description"
       content="Explore how WiLLM uses one shared transformer for ten WiFi sensing tasks. Trace an NTU-Fi recording, inspect Widar3 benchmarks and run a baseline."
     />
+    <meta name="theme-color" content="#060913" />
     <link rel="icon" href="assets/mark.svg" />
     <link rel="stylesheet" href="style.css" />
     <script defer src="assets/ridges.js"></script>
@@ -49,62 +50,82 @@
       </div>
     </header>
     <main>
-      <section class="wrap hero" aria-labelledby="project">
-        <div class="intro">
-          <div class="label">IEEE Communications Magazine <span>·</span> 2026</div>
-          <h1 id="project">WiLLM<sup>1.0</sup></h1>
-          <h2>The Universal Language of CSI</h2>
-          <p class="subtitle">
-            Unifying Wireless Sensing Across<br class="wide" />
-            Devices and Environments
-          </p>
-          <p class="authors">
-            <a href="https://cjychenjiayi.github.io/">Jiayi Chen</a><i></i>Weiting Ou<i></i
-            ><a href="https://sites.google.com/view/guangxuzhu/">Guangxu Zhu</a>
-          </p>
-          <div class="actions">
-            <a class="primary" href="https://doi.org/10.1109/MCOM.001.2600216"
-              ><svg><use href="#paper" /></svg>Read paper</a
-            >
-            <a href="https://arxiv.org/abs/2607.09727"
-              >arXiv<svg><use href="#out" /></svg
-            ></a>
-            <a href="https://huggingface.co/cjy14741/WiLLM-1.0-Baselines"
-              ><svg><use href="#cube" /></svg>Baselines</a
-            >
+      <div class="stage">
+        <section class="wrap hero" aria-labelledby="project">
+          <div class="intro">
+            <div class="label">IEEE Communications Magazine <span>/</span> 2026</div>
+            <h1 id="project"><span>WiLLM</span><sup>1.0</sup></h1>
+            <h2>The Universal Language of CSI</h2>
+            <p class="subtitle">
+              Unifying Wireless Sensing Across<br class="wide" />
+              Devices and Environments
+            </p>
+            <p class="authors">
+              <a href="https://cjychenjiayi.github.io/">Jiayi Chen</a><i></i>Weiting Ou<i></i
+              ><a href="https://sites.google.com/view/guangxuzhu/">Guangxu Zhu</a>
+            </p>
+            <div class="actions">
+              <a class="primary" href="https://doi.org/10.1109/MCOM.001.2600216"
+                ><svg><use href="#paper" /></svg>Read paper</a
+              >
+              <a href="https://arxiv.org/abs/2607.09727"
+                >arXiv<svg><use href="#out" /></svg
+              ></a>
+              <a href="https://huggingface.co/cjy14741/WiLLM-1.0-Baselines"
+                ><svg><use href="#cube" /></svg>Baselines</a
+              >
+            </div>
           </div>
-        </div>
-        <figure class="signal">
-          <div class="signal-head">
-            <span>CSI amplitude</span
-            ><a href="#recording"
-              >NTU-Fi HAR &nbsp;/&nbsp; box16.mat <svg><use href="#out" /></svg
-            ></a>
-          </div>
-          <canvas
-            id="terrain"
-            width="1500"
-            height="900"
-            role="img"
-            aria-label="Stacked amplitude traces with 114 selectable channels. Time progresses from left to right."
-          ></canvas>
-          <figcaption>
-            <button id="play" aria-label="Play channel sweep" title="Play channel sweep">
-              <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7Z" /></svg>
-            </button>
-            <label for="channel">Channel <output for="channel" id="current">057</output></label>
-            <input
-              id="channel"
-              type="range"
-              min="0"
-              max="113"
-              value="57"
-              aria-label="Highlight a CSI channel"
-            />
-            <span>250 steps</span>
-          </figcaption>
-        </figure>
-      </section>
+
+          <figure class="signal">
+            <div class="signal-head">
+              <a href="#recording" title="About this recording"
+                ><svg viewBox="0 0 24 24"><path d="M1 12h4l3-7 4 14 4-12 3 5h4" /></svg> NTU-Fi HAR
+                <span>/</span> box16.mat</a
+              >
+              <div class="modes" role="group" aria-label="CSI amplitude view">
+                <button aria-pressed="true" id="surface">
+                  <svg viewBox="0 0 24 24"><path d="m2 16 5-9 4 5 4-9 7 12-10 6zM7 7l5 14 3-18" /></svg
+                  >Surface
+                </button>
+                <button aria-pressed="false" id="map">
+                  <svg viewBox="0 0 24 24">
+                    <path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" /></svg
+                  >Heatmap
+                </button>
+              </div>
+            </div>
+            <div class="plot">
+              <canvas
+                id="terrain"
+                width="1600"
+                height="880"
+                role="img"
+                aria-label="CSI amplitude over 250 time steps and 114 channels. Drag horizontally to inspect time."
+              ></canvas>
+              <canvas id="scan" width="1600" height="880" aria-hidden="true"></canvas>
+            </div>
+            <figcaption>
+              <button id="play" aria-label="Play time sweep" title="Play time sweep">
+                <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7Z" /></svg>
+              </button>
+              <div class="scrub">
+                <canvas id="wave" width="1000" height="66" aria-hidden="true"></canvas>
+                <input
+                  id="time"
+                  type="range"
+                  min="1"
+                  max="250"
+                  value="134"
+                  aria-label="Select time step"
+                />
+              </div>
+              <label for="time">Step <output for="time" id="current">134</output> / 250</label>
+              <a href="#sequence" class="jump">CNN token <span>↓</span></a>
+            </figcaption>
+          </figure>
+        </section>
+      </div>
       <section class="band" id="performance">
         <div class="wrap">
           <div class="section-row">
@@ -113,30 +134,35 @@
               >Benchmark details <svg><use href="#out" /></svg
             ></a>
           </div>
-          <p>Widar3 example &nbsp;·&nbsp; One NVIDIA RTX 6000D &nbsp;·&nbsp; Warm caches</p>
+          <p>Widar3 &nbsp;·&nbsp; NVIDIA RTX 6000D &nbsp;·&nbsp; Warm caches</p>
+          <div class="legend"><span>Original</span><span>WiLLM 1.0</span></div>
           <div class="metrics">
             <div>
               <h3>Data loading</h3>
               <strong>6.83×</strong>
-              <p>306.31 → 44.87 ms</p>
+              <div class="compare" aria-hidden="true" style="--ratio: 14.65%"></div>
+              <p><span>306.31</span> → 44.87 ms</p>
               <small>1,024 examples</small>
             </div>
             <div>
-              <h3>Training speed</h3>
+              <h3>Training step</h3>
               <strong>2.33×</strong>
-              <p>309.95 → 132.75 ms</p>
+              <div class="compare" aria-hidden="true" style="--ratio: 42.83%"></div>
+              <p><span>309.95</span> → 132.75 ms</p>
               <small>Per step, batch size 256</small>
             </div>
             <div>
               <h3>Repeated evaluation</h3>
               <strong>3.02×</strong>
-              <p>3.4865 → 1.1533 s</p>
+              <div class="compare" aria-hidden="true" style="--ratio: 33.08%"></div>
+              <p><span>3.4865</span> → 1.1533 s</p>
               <small>52,906 examples</small>
             </div>
             <div>
               <h3>Peak GPU memory</h3>
               <strong>−38.1%</strong>
-              <p>18.86 → 11.67 GiB</p>
+              <div class="compare" aria-hidden="true" style="--ratio: 61.88%"></div>
+              <p><span>18.86</span> → 11.67 GiB</p>
               <small>During training</small>
             </div>
           </div>
@@ -160,66 +186,97 @@
         <div class="label">Inside WiLLM</div>
         <h2>One transformer, ten sensing tasks</h2>
         <p class="lead">
-          Different WiFi devices record channel state information (CSI) in different shapes. A temporal
-          CNN for each task maps those signals into a sequence of 256-dimensional tokens. A shared
-          transformer processes the sequence and a summary token. Each task has its own classifier.
+          WiLLM maps WiFi channel state information (CSI) from different devices into a common format.
+          Each task has its own temporal CNN and classifier. All ten share a four-layer transformer.
         </p>
         <div class="trace">
-          <div class="steps">
-            <h3>Follow one recording</h3>
-            <p>
-              Explore three vectors from a single forward pass on <a href="#recording">NTU-Fi HAR</a>.
-            </p>
-            <div id="choices" role="group" aria-label="Select a token">
-              <button aria-pressed="true"><b>01</b>CNN output <span>→</span></button>
-              <button aria-pressed="false"><b>02</b>Summary token <span>→</span></button>
-              <button aria-pressed="false"><b>03</b>Classifier input <span>→</span></button>
-            </div>
+          <div class="trace-top">
+            <h3>From signal to tokens</h3>
+            <a href="#recording"
+              >NTU-Fi HAR &nbsp;/&nbsp; box16.mat <svg><use href="#out" /></svg
+            ></a>
           </div>
-          <figure class="token">
+          <p>
+            Drag across the CNN sequence to inspect a single time step. The summary and classifier use
+            the full recording.
+          </p>
+          <div class="sequence" id="sequence">
             <canvas
-              id="heat"
-              width="512"
-              height="512"
+              width="750"
+              height="256"
+              id="timeline"
               role="img"
-              aria-label="16 by 16 grid of one token's 256 features"
+              aria-label="250 CNN tokens, one token per column and one feature per row"
             ></canvas>
-            <figcaption aria-live="polite">
-              <div>
-                <b>CNN token 250</b>
-                <p>
-                  The final time step of the temporal CNN produces this vector. Each cell shows one
-                  feature.
-                </p>
-              </div>
-              <div hidden>
-                <b>Summary token</b>
-                <p>
-                  WiLLM projects the means and standard deviations of all 250 CNN tokens into one vector
-                  and appends it at position 251.
-                </p>
-              </div>
-              <div hidden>
-                <b>Classifier input</b>
-                <p>
-                  After four transformer layers, the summary at position 251 goes to a linear classifier
-                  for six activities.
-                </p>
-              </div>
-              <span>−</span><i></i><span>+</span>
-              <small>Color scale per token</small>
-            </figcaption>
-          </figure>
+            <input
+              id="inspect"
+              type="range"
+              min="1"
+              max="250"
+              value="134"
+              aria-label="Select CNN token from the sequence"
+            />
+            <i id="cursor"></i>
+          </div>
+          <div class="axis">
+            <span>001</span><a href="#top">View signal at step <b id="step">134</b> ↑</a><span>250</span>
+          </div>
+          <div class="tokens">
+            <figure>
+              <h4><span>01</span>CNN token <b id="number">134</b></h4>
+              <canvas
+                id="heat"
+                width="512"
+                height="512"
+                role="img"
+                aria-label="Selected CNN token"
+              ></canvas>
+              <figcaption>The encoder produces one 256-dimensional vector at each time step.</figcaption>
+            </figure>
+            <figure>
+              <h4><span>02</span>Summary token</h4>
+              <canvas
+                id="summary"
+                width="512"
+                height="512"
+                role="img"
+                aria-label="Summary token"
+              ></canvas>
+              <figcaption>
+                WiLLM projects the means and standard deviations of all 250 tokens into one extra token.
+              </figcaption>
+            </figure>
+            <figure>
+              <h4><span>03</span>Classifier input</h4>
+              <canvas
+                id="classifier"
+                width="512"
+                height="512"
+                role="img"
+                aria-label="Classifier input"
+              ></canvas>
+              <figcaption>
+                The classifier reads the transformer’s output at the summary position to distinguish six
+                activities.
+              </figcaption>
+            </figure>
+          </div>
+          <div class="scale">Negative <i></i> Positive <span>·</span> Scale per token</div>
         </div>
         <details id="recording">
           <summary>Recording and visualization details</summary>
           <p>
-            The signal plot and token grids come from <code>test_amp/box/box16.mat</code>. The plot uses
-            the first 114 channels and every eighth time step. For display, each trace is
-            Gaussian-smoothed (σ = 2.5 steps) and scaled between its 2nd and 98th percentiles. The
-            background shows every third channel and the last channel. Use the slider to inspect any of
-            the 114 channels. The CNN receives the original model inputs. Each grid shows one token with
-            256 features in row-major order.
+            All views use <code>test_amp/box/box16.mat</code>. The signal views show the first 114
+            channels and every eighth time step. Each trace is Gaussian-smoothed (σ = 2.5 steps) and
+            scaled between its 2nd and 98th percentiles for display. The surface and heatmap use the same
+            amplitudes. Violet indicates lower values and cyan indicates higher values. The strip below
+            them shows the mean displayed amplitude across channels.
+          </p>
+          <p>
+            The token views come from one forward pass of the joint checkpoint on the original model
+            inputs. Each grid shows one 256-dimensional vector in row-major order. Colors are clipped at
+            the 98.2nd percentile of each vector’s absolute values. Select step 250 to compare the three
+            grids with the repository figures.
           </p>
           <a class="more" href="https://github.com/cjychenjiayi/WiLLM/blob/main/docs/visualizations.md"
             >Token checksums <svg><use href="#out" /></svg
@@ -264,6 +321,7 @@ python -m baselines evaluate --tasks NTUHAR --methods GRU</pre>
         </div>
       </section>
       <section class="wrap block" id="citation">
+        <div class="label">Reference</div>
         <h2>Citation</h2>
         <div class="code bib">
           <button data-copy="bib">

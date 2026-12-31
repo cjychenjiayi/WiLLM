@@ -1,3 +1,4 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
-<path d="M3 23v-6m6.8 13V10m6.8 25V5m6.8 22V13m6.8 18V9M37 23v-6" stroke="#2455ed" stroke-linecap="round" stroke-width="4"/>
+<defs><linearGradient id="a"><stop stop-color="#59ffd9"/><stop offset=".53" stop-color="#56d4ff"/><stop offset="1" stop-color="#a494ff"/></linearGradient></defs>
+<path d="M3 23v-6m6.8 13V10m6.8 25V5m6.8 22V13m6.8 18V9M37 23v-6" stroke="url(#a)" stroke-linecap="round" stroke-width="4"/>
 </svg>
