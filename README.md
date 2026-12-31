@@ -1,124 +1,101 @@
-# WiLLM
+![WiLLM 1.0 — Ten WiFi sensing tasks share one transformer](docs/assets/willm.svg)
 
-**WiFi CSI datasets, preprocessing tools, and PyTorch data loaders.**
+<h2 align="center">The Universal Language of CSI<br>Unifying Wireless Sensing Across Devices and Environments</h2>
 
-WiLLM brings together data loading utilities for WiFi channel state information (CSI) research, covering human activity recognition, sign language recognition, human identification, and people counting. Each dataset guide explains where to obtain the data, how to prepare it, and what its loader returns.
+<p align="center">Jiayi Chen · Weiting Ou · Guangxu Zhu</p>
 
-This public repository focuses on the data utilities developed for WiLLM experiments. Dataset files are obtained separately from their original providers. Model weights and the full pretraining framework are not included in this release.
+<p align="center">
+  <a href="https://arxiv.org/abs/2607.09727">Paper</a> ·
+  <a href="#willm-10-updates">Updates</a> ·
+  <a href="#using-willm">Model</a> ·
+  <a href="#widar3-performance">Performance</a> ·
+  <a href="#datasets-and-splits">Datasets</a> ·
+  <a href="#citation">Citation</a>
+</p>
 
-[Dataset catalog](DATASETS.md) · [Quick start](#quick-start) · [Loader directory](dataloaders/README.md) · [Usage notes](DATASETS.md#usage-notes)
+WiLLM learns from WiFi channel state information (CSI) across ten sensing tasks. Each task has its own encoder and classifier. All ten share a transformer during pretraining.
 
-## Dataset overview
+> **Documentation preview** · The model code, checkpoints and split files are pending release.
 
-| Dataset | Task | Data expected by this integration | Guide |
+## WiLLM 1.0 updates
+
+- **6.83× higher data loading throughput on Widar3.** The loader caches blocks aligned with the source HDF5 file. Subsequent runs memory-map those blocks.
+- **2.33× higher training throughput on Widar3.** The updated loop uses BF16 mixed precision and fused AdamW. [See the measurements](#widar3-performance).
+- **Smaller classifiers.** Each classifier reads one 256-dimensional summary token. The 22-class Widar3 classifier has 5,654 parameters, including biases.
+- **Recording-aware splits.** WiFall windows that share frames stay together. Widar3 keeps all receiver views of the same gesture event on one side of the split.
+
+## Using WiLLM
+
+**Choose a checkpoint.** Use the joint checkpoint to switch among all ten tasks. For a single task, use its fine-tuned checkpoint. Each fine-tuning run starts from the same joint weights and updates the shared transformer, the selected encoder and its classifier.
+
+**Choose a task.** A single WiFall recording supports both action recognition and identification. Each window has 100 time steps and 52 subcarriers.
+
+| Question | Task key | Input shape | Output logits |
 | --- | --- | --- | --- |
-| RF-Net | Human activity recognition | CSI and label tensors in `.pth` files | [RF-Net](dataloaders/RFNet/README.md) |
-| NTU-Fi HAR | Human activity recognition | Per-sample `CSIamp` arrays in `.mat` files | [NTU-Fi](dataloaders/NTU_Datasets/README.md) |
-| NTU-Fi HumanID | Human identification | Per-sample `CSIamp` arrays in `.mat` files | [NTU-Fi](dataloaders/NTU_Datasets/README.md) |
-| UT-HAR | Human activity recognition | NumPy binary arrays distributed with `.csv` filenames | [UT-HAR](dataloaders/UT_HAR/README.md) |
-| SignFi | Sign language recognition | CSI and labels in `.mat`, prepared as `.npz` | [SignFi](dataloaders/SignFi/README.md) |
-| Baha | Human activity recognition in LOS and NLOS environments | CSI recordings in `.mat`, prepared as `.pth` | [Baha](dataloaders/Baha/README.md) |
-| XRF55 | Human action recognition using the WiFi modality | WiFi `.npy` samples packed into a memory-mapped file | [XRF55](dataloaders/XRF55_repo/README.md) |
-| Brinkle | Human activity recognition | `csi_trace` recordings in `.mat`, prepared as `.pkl` | [Brinkle](dataloaders/Brinkle/README.md) |
-| WiCount, WiFall, WiGesture | Counting, activity recognition, and identification | Locally prepared magnitude and label `.npy` files | [AI RAN adapters](dataloaders/AI_RAN_Datasets/README.md) |
+| What action occurred? | `WiFallact` | `[batch, 100, 52]` | `[batch, 5]` |
+| Who performed it? | `WiFallid` | `[batch, 100, 52]` | `[batch, 10]` |
 
-The [catalog](DATASETS.md) lists exact registry keys, tensor layouts, labels, and data availability. The Widar3 entry in the root registry depends on a local loader that is not distributed in this repository.
+**Read the prediction.** Normalize the input with the task’s training statistics. Run the model in evaluation mode and use `logits.argmax(dim=-1)` to get one class index per window. Look up each index in the task’s label map.
 
-## Quick start
+<details>
+<summary>How the model turns a CSI window into a prediction</summary>
 
-### 1. Set up the environment
+A task-specific temporal CNN encodes the window as a sequence of 256-dimensional vectors. WiLLM computes the mean and standard deviation over time, projects them into one token and appends it to the sequence. The last token can attend to every preceding time step.
 
-Run the examples from the repository root in a Python environment with PyTorch installed.
+The shared GPT-style transformer has four layers and four attention heads per layer. A linear classifier maps the final token to one score per class. For Widar3, that gives `256 × 22 + 22 = 5,654` classifier parameters.
 
-```bash
-git clone https://github.com/cjychenjiayi/WiLLM.git
-cd WiLLM
-python -m venv .venv
-source .venv/bin/activate
-python -m pip install torch numpy scipy scikit-learn
+</details>
+
+## Widar3 performance
+
+We timed each operation separately on one NVIDIA RTX 6000D. Pretraining combines classification and CSI reconstruction. The inference path skips reconstruction, loss computation and the attention cache.
+
+| Measurement | Original | Updated | Change |
+| --- | ---: | ---: | ---: |
+| Load 1,024 examples | 306.31 ms | 44.87 ms | 6.83× faster |
+| Training step | 309.95 ms | 132.75 ms | 2.33× faster |
+| Peak GPU memory allocated during training | 18.86 GiB | 11.67 GiB | 38.1% less |
+| Classify one batch | 33.42 ms | 30.67 ms | 8.2% less time |
+
+<details>
+<summary>Timing protocol and equivalence checks</summary>
+
+These are separate development benchmarks on Widar3. They measure individual operations with warm data. Building the cache and running a full ten-task experiment are outside the timed region.
+
+- **Loading** used eight batches of 128 from one block, pinned memory and zero workers on both paths. The table reports the median of five passes. All 1,024 input tensors and class IDs matched exactly.
+- **Training** replayed identical batches of 256. Each run used three warm-up steps and 40 timed steps. The table averages two runs. The original FP32 loop took 309.95 ms per step. The updated loop took 251.95 ms in FP32 and 132.75 ms with BF16 and fused AdamW.
+- **Inference** used the same model and one batch of 128, with five timed repetitions. Both paths produced identical class predictions on that batch.
+
+</details>
+
+## Datasets and splits
+
+Start with [NTU-Fi HAR](dataloaders/NTU_Datasets/README.md) for a six-class activity recognition example. Keep the original `train_amp/` and `test_amp/` directories and their class folders. The table lists the sample counts used in the WiLLM 1.0 split audit. Paired tasks use the same rows.
+
+| Data source | Task keys | Train | Test |
+| --- | --- | ---: | ---: |
+| [NTU-Fi HAR](dataloaders/NTU_Datasets/README.md) | `NTUHAR` | 936 | 264 |
+| [NTU-Fi HumanID](dataloaders/NTU_Datasets/README.md) | `NTUHumanID` | 294 | 546 |
+| [RF-Net](dataloaders/RFNet/README.md) | `RFNet` | 9,600 | 2,400 |
+| [XRF55](dataloaders/XRF55_repo/README.md) | `Xrf55` | 17,600 | 4,400 |
+| [WiCount](dataloaders/AI_RAN_Datasets/README.md) | `WiCount` | 624 | 156 |
+| [WiFall](dataloaders/AI_RAN_Datasets/README.md) | `WiFallact`, `WiFallid` | 1,414 | 348 |
+| [WiGesture](dataloaders/AI_RAN_Datasets/README.md) | `WiGestureact`, `WiGestureid` | 2,214 | 554 |
+| Widar3 | `Widar3` | 211,585 | 52,906 |
+
+**Split checks.** We fit normalization statistics on training data and reuse them at evaluation. We checked for exact duplicates before temporal pooling. Across all ten tasks, zero complete windows and zero individual frames appeared in both training and test data. A person or environment can appear in both sets.
+
+**Data access.** The [dataset catalog](DATASETS.md) links to source and preparation notes. WiCount, WiFall and WiGesture require locally prepared arrays. The packed Widar3 file is also required locally. The original guides describe file layouts and earlier loader APIs.
+
+## Citation
+
+```bibtex
+@article{chen2026universal,
+  title   = {The Universal Language of {CSI}: Unifying Wireless Sensing Across Devices and Environments},
+  author  = {Chen, Jiayi and Ou, Weiting and Zhu, Guangxu},
+  journal = {arXiv preprint arXiv:2607.09727},
+  year    = {2026}
+}
 ```
 
-For the preprocessing scripts, also install:
-
-```bash
-python -m pip install tqdm pandas matplotlib
-```
-
-These commands list the dependencies used by the data utilities; this release does not include a pinned environment. GPU-specific PyTorch installation is optional for data loading.
-
-### 2. Prepare a dataset
-
-For a first example, obtain the processed NTU-Fi HAR data linked from [SenseFi](https://github.com/xyanchen/WiFi-CSI-Sensing-Benchmark#run) and preserve its class subdirectories:
-
-```text
-wifi_data/
-└── NTU-Fi_HAR/
-    ├── train_amp/
-    │   └── <class_name>/*.mat
-    └── test_amp/
-        └── <class_name>/*.mat
-```
-
-`wifi_data/` is an example location on your machine. Pass its path explicitly when calling the loader. See the [NTU-Fi guide](dataloaders/NTU_Datasets/README.md) for the HumanID variant.
-
-### 3. Load a batch
-
-Import the dataset-specific module directly:
-
-```python
-from dataloaders.NTU_Datasets.NTU_dataloader import get_NTUHAR
-
-train_loader, test_loader, name, params = get_NTUHAR(
-    root="wifi_data",
-    batch_size=32,
-    crop_size=100,
-)
-
-x, y = next(iter(train_loader))
-print(name, params)  # NTU_HAR [114, 100, 6]
-print(x.shape)       # [batch, 114, 100] for the standard prepared data
-print(y.shape)       # [batch, 6], one-hot labels
-print(len(train_loader.dataset), len(test_loader.dataset))
-```
-
-Direct imports allow each public dataset loader to be used independently. The root `dataloader.py` imports the unpublished Widar3 module at import time, so its unified `load_data` entry point requires that module to be present locally. See [Unified entry point](DATASETS.md#unified-entry-point) for its interface.
-
-## Repository layout
-
-```text
-WiLLM/
-├── README.md                       # Project overview and first example
-├── DATASETS.md                     # Dataset catalog and API notes
-├── dataloader.py                   # Registry and unified loading interface
-├── dataloaders/
-│   ├── README.md                   # Links to the individual loader guides
-│   ├── RFNet/
-│   ├── NTU_Datasets/
-│   ├── UT_HAR/
-│   ├── SignFi/
-│   ├── Baha/
-│   ├── XRF55_repo/                 # WiFi adapters and upstream XRF55 materials
-│   ├── Brinkle/
-│   └── AI_RAN_Datasets/
-├── single_dataset_baseline.py      # Legacy experiment entry point
-├── run_single_dataset_baseline.sh  # Legacy experiment launcher
-└── LICENSE
-```
-
-The legacy baseline scripts depend on `models.basic_model`, which is not part of this public release. Use the loader examples above to integrate the data into your own training code.
-
-## Working with the data
-
-- **Inspect shapes and labels.** Most loaders yield `[batch, channels, time]` with one-hot labels. UT-HAR, Brinkle, and XRF55 have different conventions documented in the catalog.
-- **Keep the evaluation protocol explicit.** Several adapters create random sample splits. These splits should not be described as subject-independent or environment-independent evaluations.
-- **Prepare only the datasets you need.** Download links, preprocessing steps, filenames, and path arguments are listed in each dataset guide.
-
-## Attribution and license
-
-Please cite the original dataset papers when using their data. Source links and citations are provided in the individual guides. WiLLM integrates these resources; the datasets remain the work of their original authors.
-
-The repository includes an [MIT license](LICENSE). Upstream code and dataset terms remain applicable; this license does not grant rights to redistribute third-party datasets.
-
-## Feedback
-
-For a loader issue, please include the dataset name, the function you called, your Python and PyTorch versions, and the input shape or traceback in a [GitHub issue](https://github.com/cjychenjiayi/WiLLM/issues). This helps distinguish a data preparation issue from a loader issue.
+WiLLM is licensed under the [MIT License](LICENSE). Each dataset remains subject to its provider’s terms. Please cite the original dataset papers when using their data.
