@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>WiLLM · The Universal Language of CSI</title>
+    <meta
+      name="description"
+      content="Explore how WiLLM uses one shared transformer for ten WiFi sensing tasks. Trace an NTU-Fi recording, inspect Widar3 benchmarks and run a baseline."
+    />
+    <link rel="icon" href="assets/mark.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="assets/ridges.js"></script>
+    <script defer src="assets/tokens.js"></script>
+    <script defer src="project.js"></script>
+  </head>
+  <body id="top">
+    <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
+      <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13" /></symbol>
+      <symbol id="paper" viewBox="0 0 24 24">
+        <path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6m-6 4h6" />
+      </symbol>
+      <symbol id="repo" viewBox="0 0 24 24">
+        <path
+          d="M8 21v-3.5q-6 1-6-5.5Q2 9 4 7q-.5-2 0-4 2 0 4 2 4-1 8 0 2-2 4-2 .5 2 0 4 2 2 2 5 0 6-6 5.5V21M8 20q-4 1-6-2"
+        />
+      </symbol>
+      <symbol id="copy" viewBox="0 0 24 24">
+        <rect x="8" y="8" width="13" height="13" rx="2" />
+        <path d="M4 16H3V3h13v1" />
+      </symbol>
+      <symbol id="cube" viewBox="0 0 24 24">
+        <path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10" />
+      </symbol>
+    </svg>
+    <header>
+      <div class="wrap nav">
+        <a class="brand" href="#top"><img src="assets/mark.svg" width="34" height="34" alt="" />WiLLM</a>
+        <nav id="links" aria-label="Project">
+          <a href="#performance">Performance</a><a href="#method">Method</a
+          ><a href="#quickstart">Quickstart</a><a href="#citation">Citation</a>
+        </nav>
+        <a class="github" href="https://github.com/cjychenjiayi/WiLLM"
+          ><svg><use href="#repo" /></svg>GitHub<svg><use href="#out" /></svg
+        ></a>
+        <button id="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="links">
+          <svg viewBox="0 0 24 24"><path d="M2 6h20M2 12h20M2 18h20" /></svg>
+        </button>
+      </div>
+    </header>
+    <main>
+      <section class="wrap hero" aria-labelledby="project">
+        <div class="intro">
+          <div class="label">IEEE Communications Magazine <span>·</span> 2026</div>
+          <h1 id="project">WiLLM<sup>1.0</sup></h1>
+          <h2>The Universal Language of CSI</h2>
+          <p class="subtitle">
+            Unifying Wireless Sensing Across<br class="wide" />
+            Devices and Environments
+          </p>
+          <p class="authors">
+            <a href="https://cjychenjiayi.github.io/">Jiayi Chen</a><i></i>Weiting Ou<i></i
+            ><a href="https://sites.google.com/view/guangxuzhu/">Guangxu Zhu</a>
+          </p>
+          <div class="actions">
+            <a class="primary" href="https://doi.org/10.1109/MCOM.001.2600216"
+              ><svg><use href="#paper" /></svg>Read paper</a
+            >
+            <a href="https://arxiv.org/abs/2607.09727"
+              >arXiv<svg><use href="#out" /></svg
+            ></a>
+            <a href="https://huggingface.co/cjy14741/WiLLM-1.0-Baselines"
+              ><svg><use href="#cube" /></svg>Baselines</a
+            >
+          </div>
+        </div>
+        <figure class="signal">
+          <div class="signal-head">
+            <span>CSI amplitude</span
+            ><a href="#recording"
+              >NTU-Fi HAR &nbsp;/&nbsp; box16.mat <svg><use href="#out" /></svg
+            ></a>
+          </div>
+          <canvas
+            id="terrain"
+            width="1500"
+            height="900"
+            role="img"
+            aria-label="Stacked amplitude traces with 114 selectable channels. Time progresses from left to right."
+          ></canvas>
+          <figcaption>
+            <button id="play" aria-label="Play channel sweep" title="Play channel sweep">
+              <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7Z" /></svg>
+            </button>
+            <label for="channel">Channel <output for="channel" id="current">057</output></label>
+            <input
+              id="channel"
+              type="range"
+              min="0"
+              max="113"
+              value="57"
+              aria-label="Highlight a CSI channel"
+            />
+            <span>250 steps</span>
+          </figcaption>
+        </figure>
+      </section>
+      <section class="band" id="performance">
+        <div class="wrap">
+          <div class="section-row">
+            <h2>Infrastructure performance</h2>
+            <a class="more" href="https://github.com/cjychenjiayi/WiLLM/blob/main/docs/performance.md"
+              >Benchmark details <svg><use href="#out" /></svg
+            ></a>
+          </div>
+          <p>Widar3 example &nbsp;·&nbsp; One NVIDIA RTX 6000D &nbsp;·&nbsp; Warm caches</p>
+          <div class="metrics">
+            <div>
+              <h3>Data loading</h3>
+              <strong>6.83×</strong>
+              <p>306.31 → 44.87 ms</p>
+              <small>1,024 examples</small>
+            </div>
+            <div>
+              <h3>Training speed</h3>
+              <strong>2.33×</strong>
+              <p>309.95 → 132.75 ms</p>
+              <small>Per step, batch size 256</small>
+            </div>
+            <div>
+              <h3>Repeated evaluation</h3>
+              <strong>3.02×</strong>
+              <p>3.4865 → 1.1533 s</p>
+              <small>52,906 examples</small>
+            </div>
+            <div>
+              <h3>Peak GPU memory</h3>
+              <strong>−38.1%</strong>
+              <p>18.86 → 11.67 GiB</p>
+              <small>During training</small>
+            </div>
+          </div>
+          <details>
+            <summary>What changed in WiLLM 1.0?</summary>
+            <p>
+              The loader caches HDF5 blocks. Joint training uses BF16 mixed precision and fused AdamW.
+              Repeated evaluation reuses time-pooled inputs. With an existing block cache, building the
+              pooled cache and evaluating once took 12.03 seconds. Each timing above compares the
+              original and updated implementations of one operation.
+            </p>
+            <a
+              class="more"
+              href="https://github.com/cjychenjiayi/WiLLM/blob/main/docs/figure-data/widar3-timings.json"
+              >Timing data <svg><use href="#out" /></svg
+            ></a>
+          </details>
+        </div>
+      </section>
+      <section class="wrap block" id="method">
+        <div class="label">Inside WiLLM</div>
+        <h2>One transformer, ten sensing tasks</h2>
+        <p class="lead">
+          Different WiFi devices record channel state information (CSI) in different shapes. A temporal
+          CNN for each task maps those signals into a sequence of 256-dimensional tokens. A shared
+          transformer processes the sequence and a summary token. Each task has its own classifier.
+        </p>
+        <div class="trace">
+          <div class="steps">
+            <h3>Follow one recording</h3>
+            <p>
+              Explore three vectors from a single forward pass on <a href="#recording">NTU-Fi HAR</a>.
+            </p>
+            <div id="choices" role="group" aria-label="Select a token">
+              <button aria-pressed="true"><b>01</b>CNN output <span>→</span></button>
+              <button aria-pressed="false"><b>02</b>Summary token <span>→</span></button>
+              <button aria-pressed="false"><b>03</b>Classifier input <span>→</span></button>
+            </div>
+          </div>
+          <figure class="token">
+            <canvas
+              id="heat"
+              width="512"
+              height="512"
+              role="img"
+              aria-label="16 by 16 grid of one token's 256 features"
+            ></canvas>
+            <figcaption aria-live="polite">
+              <div>
+                <b>CNN token 250</b>
+                <p>
+                  The final time step of the temporal CNN produces this vector. Each cell shows one
+                  feature.
+                </p>
+              </div>
+              <div hidden>
+                <b>Summary token</b>
+                <p>
+                  WiLLM projects the means and standard deviations of all 250 CNN tokens into one vector
+                  and appends it at position 251.
+                </p>
+              </div>
+              <div hidden>
+                <b>Classifier input</b>
+                <p>
+                  After four transformer layers, the summary at position 251 goes to a linear classifier
+                  for six activities.
+                </p>
+              </div>
+              <span>−</span><i></i><span>+</span>
+              <small>Color scale per token</small>
+            </figcaption>
+          </figure>
+        </div>
+        <details id="recording">
+          <summary>Recording and visualization details</summary>
+          <p>
+            The signal plot and token grids come from <code>test_amp/box/box16.mat</code>. The plot uses
+            the first 114 channels and every eighth time step. For display, each trace is
+            Gaussian-smoothed (σ = 2.5 steps) and scaled between its 2nd and 98th percentiles. The
+            background shows every third channel and the last channel. Use the slider to inspect any of
+            the 114 channels. The CNN receives the original model inputs. Each grid shows one token with
+            256 features in row-major order.
+          </p>
+          <a class="more" href="https://github.com/cjychenjiayi/WiLLM/blob/main/docs/visualizations.md"
+            >Token checksums <svg><use href="#out" /></svg
+          ></a>
+          <a class="more" href="https://github.com/cjychenjiayi/WiLLM/tree/gh-pages"
+            >Website source <svg><use href="#out" /></svg
+          ></a>
+        </details>
+      </section>
+      <section class="wrap block" id="quickstart">
+        <div class="label">Quickstart</div>
+        <h2>Run a baseline</h2>
+        <p class="lead">
+          Choose from 50 public checkpoints across ten tasks. To try the GRU for activity recognition,
+          extract
+          <a
+            href="https://github.com/cjychenjiayi/WiLLM/blob/main/dataloaders/NTU_Datasets/HAR/README.md"
+            >NTU-Fi HAR</a
+          >
+          to <code>wifi_data/NTU-Fi_HAR/</code> and run these commands from the
+          <a href="https://github.com/cjychenjiayi/WiLLM">repository root</a>.
+        </p>
+        <div class="code">
+          <button data-copy="cli">
+            <svg><use href="#copy" /></svg><span aria-live="polite">Copy</span>
+          </button>
+          <pre id="cli">
+python -m pip install -r baselines/requirements.txt
+hf download cjy14741/WiLLM-1.0-Baselines NTUHAR/GRU/model.safetensors --local-dir checkpoints/baselines
+python -m baselines evaluate --tasks NTUHAR --methods GRU</pre>
+        </div>
+        <div class="resources">
+          <a class="more" href="https://github.com/cjychenjiayi/WiLLM/blob/main/DATASETS.md"
+            >Dataset guides <svg><use href="#out" /></svg
+          ></a>
+          <a class="more" href="https://github.com/cjychenjiayi/WiLLM/blob/main/docs/baselines.md"
+            >Training guide <svg><use href="#out" /></svg
+          ></a>
+          <a class="more" href="https://github.com/cjychenjiayi/WiLLM#using-willm"
+            >WiLLM inference <svg><use href="#out" /></svg
+          ></a>
+        </div>
+      </section>
+      <section class="wrap block" id="citation">
+        <h2>Citation</h2>
+        <div class="code bib">
+          <button data-copy="bib">
+            <svg><use href="#copy" /></svg><span aria-live="polite">Copy BibTeX</span>
+          </button>
+          <pre id="bib">
+@article{chen2026universal,
+  title         = {The Universal Language of {CSI}: Unifying Wireless Sensing Across Devices and Environments},
+  author        = {Chen, Jiayi and Ou, Weiting and Zhu, Guangxu},
+  journal       = {IEEE Communications Magazine},
+  year          = {2026},
+  pages         = {1--8},
+  doi           = {10.1109/MCOM.001.2600216},
+  eprint        = {2607.09727},
+  archivePrefix = {arXiv}
+}</pre>
+        </div>
+        <p class="thanks">
+          We thank <a href="https://zijianzhao.netlify.app/">Zijian Zhao</a> and
+          <a href="https://ifreasonable.github.io/">Haolong Chen</a> for their help with the research and
+          manuscript. Please cite the
+          <a href="https://github.com/cjychenjiayi/WiLLM#acknowledgments">original dataset papers</a>
+          when using their recordings.
+        </p>
+      </section>
+    </main>
+    <footer>
+      <div class="wrap">
+        <span>WiLLM 1.0 &nbsp; · &nbsp; IEEE Communications Magazine</span
+        ><a href="#top">Back to top ↑</a>
+      </div>
+    </footer>
+  </body>
+</html>
