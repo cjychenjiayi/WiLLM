@@ -6,6 +6,7 @@
 
 <p align="center">
   <a href="https://arxiv.org/abs/2607.09727">Paper</a> ·
+  <a href="#acknowledgments">Acknowledgments</a> ·
   <a href="#willm-10-updates">Updates</a> ·
   <a href="#using-willm">Model</a> ·
   <a href="#widar3-performance">Performance</a> ·
@@ -17,7 +18,19 @@ WiLLM learns from WiFi channel state information (CSI) across ten sensing tasks.
 
 **Start here** · [Build Widar3 from raw CSI](dataloaders/Widar3/README.md#build-the-willm-hdf5) · [Inference code](willm.py) · [Evaluate Widar3](evaluate_widar.py)
 
-This release includes the Widar3 preprocessing code and split indices, the ten-task inference model and the Widar3 evaluator. Model weights and datasets are separate from this Git repository. Training scripts are outside this release.
+## Acknowledgments
+
+Special thanks to **[Zijian Zhao](https://zijianzhao.netlify.app/)** and **[Haolong Chen](https://ifreasonable.github.io/)**. We encourage you to explore their publications and cite the work you build on.
+
+Five of WiLLM’s ten tasks use datasets introduced in papers by **Zijian Zhao**, **[Guangxu Zhu](https://sites.google.com/view/guangxuzhu/)** and their coauthors. If you use these datasets, please cite the corresponding papers.
+
+| Dataset | Original paper | Citation |
+| --- | --- | --- |
+| **[WiCount](dataloaders/AI_RAN_Datasets/WiCount/README.md)** | **[CSI-BERT2](https://doi.org/10.1109/tmc.2025.3640420)** · IEEE TMC, 2026 | [BibTeX](dataloaders/AI_RAN_Datasets/WiCount/README.md#what-to-cite) |
+| **[WiFall](dataloaders/AI_RAN_Datasets/WiFall/README.md)** | **[KNN-MMD](https://doi.org/10.1109/tmc.2025.3644902)** · IEEE TMC, 2026 | [BibTeX](dataloaders/AI_RAN_Datasets/WiFall/README.md#what-to-cite) |
+| **[WiGesture](dataloaders/AI_RAN_Datasets/WiGesture/README.md)** | **[CSI-BERT](https://doi.org/10.1109/INFOCOMWKSHPS61880.2024.10620769)** · IEEE INFOCOM Workshops, 2024 | [BibTeX](dataloaders/AI_RAN_Datasets/WiGesture/README.md#what-to-cite) |
+
+For a broader perspective, see the [survey of domain-specific foundation models](https://doi.org/10.1007/s11432-025-4498-2) by **Haolong Chen** and coauthors, including **Zijian Zhao** and **Guangxu Zhu**. [BibTeX for these papers](docs/datasets.bib)
 
 ## WiLLM 1.0 updates
 
@@ -30,6 +43,8 @@ This release includes the Widar3 preprocessing code and split indices, the ten-t
 - **Recording-aware splits.** WiFall windows that share frames stay together. Widar3 keeps all receiver views of the same gesture event on one side of the split.
 
 ## Using WiLLM
+
+This release includes the Widar3 preprocessing code and split indices, the ten-task inference model and the Widar3 evaluator. Model weights and datasets are separate from this Git repository. Training scripts are outside this release.
 
 **Choose a checkpoint.** Use the joint checkpoint to switch among all ten tasks. For a single task, use its fine-tuned checkpoint. Each fine-tuning run starts from the same joint weights and updates the shared transformer, the selected encoder and its classifier.
 
@@ -149,6 +164,8 @@ The table lists the sample counts used in the WiLLM 1.0 split audit. Paired task
 **Data access.** The authors distribute [WiCount, WiFall and WiGesture](dataloaders/AI_RAN_Datasets/README.md) as CSV recordings. The [Widar3 guide](dataloaders/Widar3/README.md) includes code to rebuild CSI from raw captures and check labels. Rebuilding all 267,035 packed rows preserved the predicted class on all 52,906 test examples for both saved checkpoints.
 
 ## Citation
+
+If you use WiLLM, please cite **[The Universal Language of CSI](https://arxiv.org/abs/2607.09727)** by Jiayi Chen, Weiting Ou and **Guangxu Zhu**. Please also credit the [original dataset papers](DATASETS.md) used in your experiments.
 
 ```bibtex
 @article{chen2026universal,

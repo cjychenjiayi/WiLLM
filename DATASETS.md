@@ -4,6 +4,10 @@
 
 Start with [NTU-Fi HAR](dataloaders/NTU_Datasets/HAR/README.md). It has six classes, separate train and test folders, and a short Python check that reads a sample without model weights.
 
+## Citing WiCount, WiFall and WiGesture
+
+These three datasets cover five WiLLM tasks. Please cite the original paper for each dataset you use. **[Zijian Zhao](https://zijianzhao.netlify.app/)** and **[Guangxu Zhu](https://sites.google.com/view/guangxuzhu/)** coauthored all three papers. The [AI-RAN collection guide](dataloaders/AI_RAN_Datasets/README.md) links each task to its paper and BibTeX.
+
 ## Eight sources for ten tasks
 
 Click a dataset name for the exact file layout, sample counts and citation. The download column links to the original providers. WiFall and WiGesture each supply two tasks.
@@ -14,9 +18,9 @@ Click a dataset name for the exact file layout, sample counts and citation. The 
 | [NTU-Fi HumanID](dataloaders/NTU_Datasets/HumanID/README.md) | [SenseFi Drive](https://drive.google.com/drive/folders/1R0R8SlVbLI1iUFQCzh_mH90H_4CW2iwt?usp=sharing) | `NTU-Fi-HumanID` | [Wang et al., CAUTION](https://doi.org/10.1109/JIOT.2022.3156099) |
 | [RF-Net](dataloaders/RFNet/README.md) | [RF-Net Drive](https://drive.google.com/drive/folders/1Ns2rEi0VAX2h-At4cb7Ll-3bjXKhjgPM?usp=sharing) | 100-scenario X and Y tensors | [Ding et al., RF-Net](https://doi.org/10.1145/3384419.3430735) |
 | [XRF55](dataloaders/XRF55_repo/README.md) | [Project downloads](https://aiotgroup.github.io/XRF55/) | Prepared WiFi arrays, both parts | [Wang et al., XRF55](https://doi.org/10.1145/3643543) |
-| [WiCount](dataloaders/AI_RAN_Datasets/WiCount/README.md) | [Hugging Face](https://huggingface.co/datasets/RS2002/WiCount/tree/main) | `WiCount.zip` | [Zhao et al., CSI-BERT2](https://doi.org/10.1109/TMC.2025.3640420) |
-| [WiFall](dataloaders/AI_RAN_Datasets/WiFall/README.md) | [Hugging Face](https://huggingface.co/datasets/RS2002/WiFall/tree/main) | `WiFall.zip` | [Zhao et al., KNN-MMD](https://doi.org/10.1109/TMC.2025.3644902) |
-| [WiGesture](dataloaders/AI_RAN_Datasets/WiGesture/README.md) | [Hugging Face](https://huggingface.co/datasets/RS2002/WiGesture/tree/main) | `WiGesture.zip`, dynamic recordings | [Zhao et al., CSI-BERT](https://doi.org/10.1109/INFOCOMWKSHPS61880.2024.10620769) |
+| [WiCount](dataloaders/AI_RAN_Datasets/WiCount/README.md) | [Hugging Face](https://huggingface.co/datasets/RS2002/WiCount/tree/main) | `WiCount.zip` | **[Zhao et al., CSI-BERT2](https://doi.org/10.1109/TMC.2025.3640420)** |
+| [WiFall](dataloaders/AI_RAN_Datasets/WiFall/README.md) | [Hugging Face](https://huggingface.co/datasets/RS2002/WiFall/tree/main) | `WiFall.zip` | **[Zhao et al., KNN-MMD](https://doi.org/10.1109/TMC.2025.3644902)** |
+| [WiGesture](dataloaders/AI_RAN_Datasets/WiGesture/README.md) | [Hugging Face](https://huggingface.co/datasets/RS2002/WiGesture/tree/main) | `WiGesture.zip`, dynamic recordings | **[Zhao et al., CSI-BERT](https://doi.org/10.1109/INFOCOMWKSHPS61880.2024.10620769)** |
 | [Widar3.0](dataloaders/Widar3/README.md) | [Tsinghua](https://tns.thss.tsinghua.edu.cn/widar3.0/) | Gesture CSI, original `.dat` files | [Zheng et al., MobiSys](https://doi.org/10.1145/3307334.3326081) · [DataPort](https://doi.org/10.21227/7znf-qp86) |
 
 When using prepared NTU-Fi or UT-HAR files, also cite [Yang et al., SenseFi](https://doi.org/10.1016/j.patter.2023.100703).

@@ -2,6 +2,34 @@
 
 [Dataset index](../../../DATASETS.md) · [WiLLM 1.0](../../../README.md) · [BibTeX](../../../docs/datasets.bib)
 
+## What to cite
+
+If you use **WiCount**, please cite the original **CSI-BERT2** paper.
+
+**[CSI-BERT2: A BERT-Inspired Framework for Efficient CSI Prediction and Classification in Wireless Communication and Sensing](https://doi.org/10.1109/tmc.2025.3640420)**
+
+**[Zijian Zhao](https://zijianzhao.netlify.app/)**, Fanyi Meng, Zhonghao Lyu, Hang Li, Xiaoyang Li, and **[Guangxu Zhu](https://sites.google.com/view/guangxuzhu/)**
+
+*IEEE Transactions on Mobile Computing, 2026*
+
+<details>
+<summary>Copy BibTeX</summary>
+
+```bibtex
+@article{zhao2026csibert2,
+  author     = {Zhao, Zijian and Meng, Fanyi and Lyu, Zhonghao and Li, Hang and Li, Xiaoyang and Zhu, Guangxu},
+  title      = {{CSI-BERT2: A BERT-Inspired Framework for Efficient CSI Prediction and Classification in Wireless Communication and Sensing}},
+  journal    = {IEEE Transactions on Mobile Computing},
+  year       = {2026},
+  volume     = {25},
+  number     = {5},
+  pages      = {7241--7257},
+  doi        = {10.1109/tmc.2025.3640420}
+}
+```
+
+</details>
+
 ## Download
 
 Download [WiCount.zip](https://huggingface.co/datasets/RS2002/WiCount/resolve/d2b848ab26bf971a0915a9b8ab64a052d3088988/WiCount.zip) from [RS2002/WiCount](https://huggingface.co/datasets/RS2002/WiCount). The [authors’ GitHub copy](https://github.com/RS2002/CSI-BERT2/tree/4336889f8311c4ffcde4e65fe8103f3f15d1af83/WiCount) has the same SHA-256 digest as this pinned archive.
@@ -21,25 +49,3 @@ The [upstream conversion examples](https://huggingface.co/datasets/RS2002/WiCoun
 `WiCount` uses `people.npy` for four count classes. The target is the number of people in the room. Keep one zero-based integer per row in each label file.
 
 The local split contains 624 training and 156 test windows. The archive contains source recordings. Reproducing the local arrays also requires the same missing-packet handling, window boundaries, row order and label mapping. The ZIP checksum only verifies the source archive.
-
-## What to cite
-
-Zijian Zhao et al., [CSI-BERT2: A BERT-Inspired Framework for Efficient CSI Prediction and Classification in Wireless Communication and Sensing](https://doi.org/10.1109/tmc.2025.3640420) (*IEEE Transactions on Mobile Computing*, 2026 issue).
-
-<details>
-<summary>Copy BibTeX</summary>
-
-```bibtex
-@article{zhao2026csibert2,
-  author     = {Zhao, Zijian and Meng, Fanyi and Lyu, Zhonghao and Li, Hang and Li, Xiaoyang and Zhu, Guangxu},
-  title      = {{CSI-BERT2: A BERT-Inspired Framework for Efficient CSI Prediction and Classification in Wireless Communication and Sensing}},
-  journal    = {IEEE Transactions on Mobile Computing},
-  year       = {2026},
-  volume     = {25},
-  number     = {5},
-  pages      = {7241--7257},
-  doi        = {10.1109/tmc.2025.3640420}
-}
-```
-
-</details>
