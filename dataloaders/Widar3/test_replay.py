@@ -9,9 +9,10 @@ import numpy as np
 import pywt
 
 if __package__:
-    from . import audit, replay
+    from . import audit, build, replay
 else:
     import audit
+    import build
     import replay
 
 
@@ -48,6 +49,30 @@ class ReplayTest(unittest.TestCase):
                 data[[0, 21, -1], 2] = 5
                 data[:, 3] = np.arange(length)
                 np.testing.assert_array_equal(replay.native_hampel(data, library), replay.hampel(data))
+
+    def test_packing_and_labels(self):
+        import h5py
+        with tempfile.TemporaryDirectory() as folder:
+            p = Path(folder) / "recording.dat"
+            p.write_bytes(record() * 1000)
+            packed = Path(folder) / "data.h5"
+            with h5py.File(packed, "x") as f:
+                build.write_rows(f, [(p, 21), (p, 0)], {"train": [1], "test": [0]}, 1, None)
+            with h5py.File(packed) as f:
+                np.testing.assert_array_equal(f["csi"][0], replay.rebuild(p))
+                np.testing.assert_array_equal(f["labels"][:].argmax(1), [21, 0])
+                self.assertEqual(f["split/train"][0], 1)
+                self.assertEqual(f["split/test"][0], 0)
+            with self.assertRaises(FileExistsError):
+                build.build(folder, packed)
+
+    def test_split_rejects_shared_event(self):
+        events = np.arange(267035)
+        split = build.partitions(events)
+        self.assertEqual((len(split["train"]), len(split["test"])), (211585, 52906))
+        events[split["test"][0]] = events[split["train"][0]]
+        with self.assertRaisesRegex(ValueError, "shared gesture"):
+            build.partitions(events)
 
     def test_receiver_order_and_incomplete_tail(self):
         with tempfile.TemporaryDirectory() as folder:

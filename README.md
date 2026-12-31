@@ -15,7 +15,9 @@
 
 WiLLM learns from WiFi channel state information (CSI) across ten sensing tasks. Each task has its own encoder and classifier. All ten share a transformer during pretraining.
 
-> **Documentation preview** · The model code, checkpoints and split files are pending release.
+**Start here** · [Build Widar3 from raw CSI](dataloaders/Widar3/README.md#build-the-willm-hdf5) · [Inference code](willm.py) · [Evaluate Widar3](evaluate_widar.py)
+
+This release includes the Widar3 preprocessing code and split indices, the ten-task inference model and the Widar3 evaluator. Model weights and datasets are separate from this Git repository. Training scripts are outside this release.
 
 ## WiLLM 1.0 updates
 
@@ -31,9 +33,28 @@ WiLLM learns from WiFi channel state information (CSI) across ten sensing tasks.
 
 **Choose a checkpoint.** Use the joint checkpoint to switch among all ten tasks. For a single task, use its fine-tuned checkpoint. Each fine-tuning run starts from the same joint weights and updates the shared transformer, the selected encoder and its classifier.
 
+Install the dependencies from the repository root. The inference code was tested with Python 3.12, PyTorch 2.10 and Transformers 5.1.0. CPU inference works offline with a local checkpoint directory.
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+The examples use `./WiLLM-1.0` as the local model directory. Place the joint `config.json` and `model.safetensors` at its root. Task-specific checkpoints use the same two filenames inside a task folder, e.g. `WiLLM-1.0/Widar3/`. The loader also accepts a Hugging Face model ID. It reads configuration and Safetensors weights only.
+
 ### Example · NTU-Fi activity recognition
 
 Start with the [NTU-Fi HAR download and file check](dataloaders/NTU_Datasets/HAR/README.md). The first test file in sorted order is `test_amp/box/box16.mat`. The joint checkpoint predicted **box** for this recording before task-specific fine-tuning.
+
+```bash
+python willm.py --model ./WiLLM-1.0 --task NTUHAR \
+  --input wifi_data/NTU-Fi_HAR/test_amp/box/box16.mat
+```
+
+```json
+{"task": "NTUHAR", "variant": "joint", "class_id": 0, "label": "box"}
+```
+
+Add `--finetuned` to use the NTUHAR checkpoint or `--device cuda` for GPU inference.
 
 | Step | Value |
 | --- | --- |
@@ -44,6 +65,25 @@ Start with the [NTU-Fi HAR download and file check](dataloaders/NTU_Datasets/HAR
 | Decode the largest logit | Class `0` → `box` |
 
 The class order is `box`, `circle`, `clean`, `fall`, `run`, `walk`. The [dataset guide](dataloaders/NTU_Datasets/HAR/README.md) includes the preprocessing constants and a runnable input check.
+
+### Input formats
+
+Pass one unnormalized matrix to the CLI. For Python, prepend the batch dimension and call `model(task, tensor)`. The model applies the saved scales and temporal pooling. For tasks without a stored class name, `label` is the zero-based class index as a string.
+
+| Task key | Shape of one input | Source |
+| --- | --- | --- |
+| `NTUHAR`, `NTUHumanID` | 342 × 2,000 | Original `CSIamp` matrix from a MATLAB file |
+| `Widar3` | 90 × 1,000 | One reconstructed amplitude array from the [Widar3 guide](dataloaders/Widar3/README.md) |
+| `Xrf55` | 270 × 1,000 | Prepared WiFi amplitude |
+| `RFNet` | 512 × 60 | Time-major scenario example |
+| `WiCount`, `WiFallact`, `WiFallid`, `WiGestureact`, `WiGestureid` | 100 × 52 | One linear-magnitude window |
+
+For a local check without any training data or checkpoints, run the offline tests. They exercise packet parsing, filtering, label alignment, split separation, axis order and model serialization.
+
+```bash
+python -m unittest discover -s dataloaders/Widar3
+python -m unittest discover -s tests
+```
 
 <details>
 <summary>How the model turns a CSI window into a prediction</summary>
@@ -56,7 +96,7 @@ The shared GPT-style transformer has four layers and four attention heads per la
 
 ## Widar3 performance
 
-We timed each operation separately on one NVIDIA RTX 6000D. Pretraining combines classification and CSI reconstruction. The inference path skips reconstruction, loss computation and the attention cache.
+These measurements cover the experimental training and evaluation pipeline on one NVIDIA RTX 6000D. The standalone evaluator reads a new HDF5 file directly when building its cache. Pretraining combines classification and CSI reconstruction. The inference path skips reconstruction, loss computation and the attention cache.
 
 | Measurement | Original | Updated | Change |
 | --- | ---: | ---: | ---: |

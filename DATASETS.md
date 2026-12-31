@@ -27,7 +27,7 @@ When using prepared NTU-Fi or UT-HAR files, also cite [Yang et al., SenseFi](htt
 - **Prepared samples** · The XRF55 WiFi files require packing in a consistent row order.
 - **Source recordings** · The three AI-RAN guides provide versioned archive URLs and SHA-256 checks. The authors distribute CSV recordings. WiLLM uses derived magnitude windows. The Widar3 guide traces raw packets through filtering, packing and temporal pooling.
 
-The split counts on the [homepage](README.md#datasets-and-splits) describe the local 1.0 experiment. Matching those counts alone does not establish the same row order, window boundaries or partition membership. The WiLLM split files and derived arrays are pending release.
+The split counts on the [homepage](README.md#datasets-and-splits) describe the local 1.0 experiment. Matching those counts alone does not establish the same row order, window boundaries or partition membership. The [Widar3 build instructions](dataloaders/Widar3/README.md#build-the-willm-hdf5) use the included row indices. Other dataset splits and derived arrays are separate from this repository.
 
 ## Additional datasets
 

@@ -1,0 +1,63 @@
+"""Offline tests with synthetic inputs and temporary weights."""
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+import numpy as np
+from safetensors.torch import save_file
+import torch
+
+from evaluate_widar import pool_test
+from willm import TASKS, WiLLM, prepare
+
+
+class InferenceTests(unittest.TestCase):
+    def test_widar_axes_and_split_order(self):
+        raw = np.arange(4 * 90 * 1000, dtype=np.float32).reshape(4, 90, 1000)
+        raw[0] = np.nan
+        rows = np.array([3, 1])
+        output = np.empty((2, 100, 90), np.float32)
+        pool_test(raw, rows, output, [2., 3.], "cpu")
+        expected = (((raw[rows] - 14.1664) / 4.5278 - 2.) / 3.)
+        expected = expected.reshape(2, 90, 100, 10).mean(-1).transpose(0, 2, 1)
+        np.testing.assert_allclose(output, expected, rtol=1e-6)
+
+    @unittest.skipUnless(torch.cuda.is_available(), "CUDA is optional")
+    def test_cuda_fixed_scale_matches_numpy_before_pooling(self):
+        raw = np.random.default_rng(7).uniform(0, 32, (4, 90, 1000)).astype(np.float32)
+        scaled = (raw - np.float32(14.1664)) / np.float32(4.5278)
+        expected = torch.from_numpy(scaled).cuda().transpose(1, 2).reshape(4, 100, 10, 90).mean(2)
+        actual = prepare("Widar3", torch.from_numpy(raw).cuda(), [0., 1.])
+        torch.testing.assert_close(actual, expected, rtol=0, atol=0)
+
+    def test_ntu_subsampling(self):
+        x = torch.arange(342 * 2000, dtype=torch.float64).reshape(1, 342, 2000)
+        batch = prepare("NTUHAR", x, [1., 2.])
+        self.assertEqual(batch.shape, (1, 250, 114))
+        value = ((x[0, 113, 1992] - 42.3199) / 4.9802).float()
+        torch.testing.assert_close(batch[0, -1, -1], (value - 1.) / 2.)
+
+    @torch.inference_mode()
+    def test_safetensors_roundtrip(self):
+        config = dict(format="willm-1.0", variant="Widar3",
+                      scalers={"Widar3": [0., 1.]}, labels={"Widar3": list(range(22))})
+        model = WiLLM(config).eval()
+        with tempfile.TemporaryDirectory() as root:
+            path = Path(root) / "Widar3"
+            path.mkdir()
+            (path / "config.json").write_text(json.dumps(config))
+            save_file(model.state_dict(), path / "model.safetensors")
+            loaded = WiLLM.from_pretrained(root, "Widar3")
+            x = torch.randn(2, 90, 1000)
+            logits = loaded("Widar3", x)
+            self.assertEqual(logits.shape, (2, TASKS["Widar3"][2]))
+            torch.testing.assert_close(model("Widar3", x), logits)
+            with self.assertRaises(ValueError):
+                loaded("RFNet", x)
+            with self.assertRaises(ValueError):
+                loaded("Widar3", x.transpose(1, 2))
+
+
+if __name__ == "__main__":
+    unittest.main()

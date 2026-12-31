@@ -32,6 +32,65 @@ python dataloaders/Widar3/replay.py \
 
 The output is a float32 amplitude matrix of shape `[90, 1000]`. The script requires a new output filename. It processes the complete capture before cropping. No model, GPU or MATLAB installation is needed.
 
+To classify the saved array, install the model dependencies and supply the checkpoint directory described in [Using WiLLM](../../README.md#using-willm).
+
+```bash
+python willm.py --model ./WiLLM-1.0 --task Widar3 --input widar-example.npy
+```
+
+## Build the WiLLM HDF5
+
+Download and extract the **complete** gesture collection as above. Run these commands from the Git repository root. Use Python 3.10 or later and a filesystem with hard-link support. Allow at least 91 GiB of free space for the new file, in addition to the raw captures. A local SSD reduces repeated reads from shared storage.
+
+```bash
+python -m pip install numpy PyWavelets h5py
+python dataloaders/Widar3/check_source.py wifi_data/widar3_raw --workers 4
+c++ -std=c++17 -O3 -fPIC -shared dataloaders/Widar3/hampel.cpp -o widar_hampel.so
+python dataloaders/Widar3/build.py wifi_data/widar3_raw wifi_data/widar3-v1.h5 \
+  --workers 4 --hampel-lib ./widar_hampel.so
+```
+
+The compiler command targets Linux. To use the pure NumPy path, skip compilation and omit `--hampel-lib ./widar_hampel.so`. The source check reads each file once. The [builder](build.py) then checks the retained filenames, decodes full captures and writes the output in order. It refuses an existing output path. It publishes the final filename only after the file closes successfully.
+
+The HDF5 file contains four datasets. Preserve the row order and use the provided indices. Labels come from the same filename as each signal. The 41 historical class errors described below are corrected. The original 1.0 split still excludes those rows.
+
+| HDF5 key | Shape | Contents |
+| --- | --- | --- |
+| `csi` | [267035, 90, 1000] | Unscaled float32 amplitudes in channel × time order |
+| `labels` | [267035, 22] | One-hot float32 classes |
+| `split/train` | [211585] | Zero-based training row indices |
+| `split/test` | [52906] | Zero-based test row indices |
+
+The bundled `dataloaders/Widar3/split.npz` stores the same two partitions. The builder checks both index hashes and rejects overlap between receiver views of a gesture. Read one training example without loading the full array into memory.
+
+```py
+import h5py
+
+with h5py.File("wifi_data/widar3-v1.h5", "r") as data:
+    row = int(data["split/train"][0])
+    x = data["csi"][row]
+    label = int(data["labels"][row].argmax())
+    print(row, x.shape, label)
+```
+
+### Check the split and run inference
+
+The first command checks all labels against the source filenames and tests event separation. Expect an empty `label_mismatches` list, `shared_events` of 0 and `retained_mismatches` of 0 for a new build.
+
+```bash
+python dataloaders/Widar3/audit.py wifi_data/widar3_raw wifi_data/widar3-v1.h5 \
+  --labels-only --split dataloaders/Widar3/split.npz
+```
+
+With the [inference dependencies and weights](../../README.md#using-willm) installed, run the joint model and the fine-tuned model on the same 52,906 test rows. The first pass builds a cache of standardized, pooled test inputs of about 1.8 GiB. The second pass reuses it when the file, preprocessing settings and device match. Omit `--device cuda` on CPU.
+
+```bash
+python evaluate_widar.py --model ./WiLLM-1.0 --data wifi_data/widar3-v1.h5 \
+  --cache .willm-cache --device cuda
+python evaluate_widar.py --model ./WiLLM-1.0 --data wifi_data/widar3-v1.h5 \
+  --cache .willm-cache --device cuda --finetuned
+```
+
 ## Verify a collection
 
 [check_source.py](check_source.py) reads every local capture. For each date and user, it computes a digest of sorted filename, byte count and CRC-32 triples and compares it with the corresponding ZIP directory digest in [sources.json](sources.json). This comparison uses the ZIP entries, so extracting under a different top-level directory is fine.
@@ -77,7 +136,7 @@ The [reference implementation](replay.py) restores physical receiver order from 
 
 The 21 ZIP directories list 271,050 gesture captures. 4,015 contain fewer than 1,000 complete packets of 215 bytes each. The remaining 267,035 recordings determine the row order in the packed file.
 
-The local file `wifi_data/widar_washed_denoised/widar_dataset.h5` contains `csi` of shape `[267035, 90, 1000]` and one-hot `labels` of shape `[267035, 22]`, both float32. The fixed scaling is `(x - 14.1664) / 4.5278`. The subsequent training mean and standard deviation are −0.00229311495 and 1.00031711072. The model uses zero-based class IDs.
+The historical WiLLM file `wifi_data/widar_washed_denoised/widar_dataset.h5` contains `csi` of shape `[267035, 90, 1000]` and one-hot `labels` of shape `[267035, 22]`, both float32. The fixed scaling is `(x - 14.1664) / 4.5278`. The subsequent training mean and standard deviation are −0.00229311495 and 1.00031711072. The model uses zero-based class IDs.
 
 ## Split and verification
 
@@ -99,15 +158,17 @@ The WiLLM 1.0 audit compared each recording in packing order. It checked both th
 | Check | Result |
 | --- | --- |
 | Local captures against the 21 ZIP directories | 271,050 matched by date, user, filename, byte count and CRC-32 |
+| Source files with a unique matching HDF5 row | 267,035 of 267,035 retained files |
+| Original float32 amplitudes before scaling | 266,955 rows matched bit for bit. The other 80 each had one value differ by one float32 step |
 | Packed rows after fixed scaling | 266,957 of 267,035 matched exactly |
 | Individual float32 values after fixed scaling | 78 differences out of 24,033,150,000 values, maximum absolute difference 4.77 × 10⁻⁷ |
 | Pooled inputs after rebuilding from raw captures | 22 training values and 7 test values changed, maximum absolute difference 2.39 × 10⁻⁷ |
 | Labels on the 264,491 retained rows | 0 mismatches |
 | Predictions on the 52,906 test rows | 0 class changes for the joint checkpoint and 0 for the fine-tuned checkpoint |
 
-We checked the 78 affected recordings and all 41 label discrepancies against the MATLAB intermediates. The two sets were disjoint. Each differing amplitude rounded to an adjacent float32 value. The prediction check reused both saved checkpoints and replaced only the changed input values. Model weights stayed fixed.
+We checked the 80 affected recordings and all 41 label discrepancies against the MATLAB intermediates. The two sets were disjoint. Two amplitude differences disappeared after fixed scaling. The maximum absolute error before scaling was 1.91 × 10⁻⁶. Every pair of different stored rows differed by more than 0.001 on at least one of eight fixed coordinates, which rules out another match within that error bound. For the end-to-end check, we rebuilt the HDF5 file from raw data, verified the hash of every signal against the independent Python replay, and ran both exported classifiers on the held-out rows. Neither checkpoint changed any predicted class relative to its original evaluation.
 
-The full replay used a rolling C++ Hampel filter. The NumPy and C++ implementations produced identical float32 samples on 155 recordings covering all 36 groups and the 119 cases above. On one warmed recording per group, single-process reconstruction took 7.33 seconds with NumPy and 0.95 seconds with the C++ filter in total. These timings cover reading, decoding, filtering, denoising and cropping. The audit used NumPy 2.4.2, PyWavelets 1.8.0 and h5py 3.15.1. Exact rounding can vary by platform.
+The full replay used a rolling C++ Hampel filter. The NumPy and C++ filters produced identical float32 outputs in a sample of 155 recordings. It covered all 36 groups, the 78 records with differences after scaling and all 41 label discrepancies. On one warmed recording per group, single-process reconstruction took 7.33 seconds with NumPy and 0.95 seconds with the C++ filter in total. These timings cover reading, decoding, filtering, denoising and cropping. The audit used NumPy 2.4.2, PyWavelets 1.8.0 and h5py 3.15.1. Exact rounding can vary by platform.
 
 ## Data terms
 
