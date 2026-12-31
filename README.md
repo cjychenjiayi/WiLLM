@@ -10,6 +10,7 @@
   <a href="#willm-10-updates">Updates</a> ·
   <a href="#acknowledgments">Acknowledgments</a> ·
   <a href="#using-willm">Model</a> ·
+  <a href="docs/baselines.md">Baselines</a> ·
   <a href="DATASETS.md">Datasets</a> ·
   <a href="#citation">Citation</a> ·
   <a href="#infrastructure-performance">Speed</a>
@@ -24,6 +25,7 @@ WiLLM learns from WiFi channel state information (CSI) across ten sensing tasks.
 - **Data preparation.** [Build Widar3 from raw CSI](dataloaders/Widar3/README.md#build-the-willm-hdf5) with Python and an optional C++ filter. The builder pairs each signal with its filename label and checks that train and test events are disjoint.
 - **Training.** The experimental training loop reads cached HDF5 blocks and uses BF16 mixed precision with fused AdamW.
 - **Inference.** [Load the model](willm.py) with Safetensors. A linear classifier reads the final summary token. The [Widar3 evaluator](evaluate_widar.py) can reuse pooled inputs across checkpoints.
+- **Baselines.** [Train and evaluate eight single-task architectures](docs/baselines.md) on the same ten task splits. The [run record](baseline_protocol/training.csv) includes optimizer steps, timings and checkpoint hashes.
 
 ## Acknowledgments
 
