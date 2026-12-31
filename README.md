@@ -30,8 +30,6 @@ Five of WiLLM’s ten tasks use datasets introduced in papers by **Zijian Zhao**
 | **[WiFall](dataloaders/AI_RAN_Datasets/WiFall/README.md)** | **[KNN-MMD](https://doi.org/10.1109/tmc.2025.3644902)** · IEEE TMC, 2026 | [BibTeX](dataloaders/AI_RAN_Datasets/WiFall/README.md#what-to-cite) |
 | **[WiGesture](dataloaders/AI_RAN_Datasets/WiGesture/README.md)** | **[CSI-BERT](https://doi.org/10.1109/INFOCOMWKSHPS61880.2024.10620769)** · IEEE INFOCOM Workshops, 2024 | [BibTeX](dataloaders/AI_RAN_Datasets/WiGesture/README.md#what-to-cite) |
 
-For a broader perspective, see the [survey of domain-specific foundation models](https://doi.org/10.1007/s11432-025-4498-2) by **Haolong Chen** and coauthors, including **Zijian Zhao** and **Guangxu Zhu**. [BibTeX for these papers](docs/datasets.bib)
-
 ## WiLLM 1.0 updates
 
 **Version 1.0 focuses on training and inference infrastructure.** We measured how long it takes to load CSI, update the model and evaluate a saved checkpoint. The largest dataset, Widar3, serves as the timing benchmark.
