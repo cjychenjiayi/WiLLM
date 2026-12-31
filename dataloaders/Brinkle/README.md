@@ -1,66 +1,32 @@
-# Brinkle
+# University of Twente · Six activities
 
-A standalone preprocessing pipeline and PyTorch loader for CSI activity recordings. The directory retains the name `Brinkle` used in the experiment code.
+[Dataset index](../../DATASETS.md) · [WiLLM 1.0](../../README.md) · [BibTeX](../../docs/datasets.bib)
 
-[All datasets](../../DATASETS.md) · Loader source · Preprocessing source
+## Download
 
-## Data source and input format
+Open the [4TU.ResearchData record](https://doi.org/10.4121/uuid:42bffa4c-113c-46eb-84a1-c87b6a31a99f) and select **download all files (zip)**. The dataset page lists CC BY-NC-SA 4.0.
 
-The University of Twente hosts Jeroen Klein Brinke's [Channel state information (WiFi traces) for 6 activities](https://research.utwente.nl/en/datasets/channel-state-information-wifi-traces-for-6-activities/). Use the dataset record for download access and attribution.
+## Check the data
 
-This adapter expects `.mat` files containing a `csi_trace` structure whose frames have a `csi` field. It derives activity names from the second underscore-separated component of each filename:
+Extract the archive under `wifi_data/Brinkle/` and keep the day subdirectories. For example, `mat/day_8/2_waving_9.mat` contains a `csi_trace` structure. The second filename field identifies the activity. The six activities are sitting, clapping, waving, jumping, falling and walking.
 
-```text
-wifi_data/
-└── Brinkle/
-    ├── 1_clapping_1.mat
-    ├── 1_waving_2.mat
-    └── ...
+`Brinkle` is the local directory name. The author's surname is **Klein Brinke**. This collection is outside the WiLLM 1.0 ten-task experiment.
+
+## What to cite
+
+Jeroen Klein Brinke, [Channel state information (WiFi traces) for 6 activities](https://doi.org/10.4121/uuid:42bffa4c-113c-46eb-84a1-c87b6a31a99f) (4TU.ResearchData, version 1, 2019).
+
+<details>
+<summary>Copy BibTeX</summary>
+
+```bibtex
+@misc{kleinbrinke2019traces,
+  author     = {Klein Brinke, Jeroen},
+  title      = {{Channel state information (WiFi traces) for 6 activities}},
+  publisher  = {4TU.ResearchData},
+  year       = {2019},
+  doi        = {10.4121/uuid:42bffa4c-113c-46eb-84a1-c87b6a31a99f}
+}
 ```
 
-Nested folders are also scanned. The actual class vocabulary is derived from accepted filenames rather than a hardcoded activity list.
-
-## Preprocess
-
-From the repository root:
-
-```bash
-python dataloaders/Brinkle/Brinkle_preprocess.py \
-    --root_path wifi_data/Brinkle \
-    --output dataset.pkl \
-    --workers 4
-```
-
-The script extracts CSI magnitude, aligns compatible antenna/subcarrier shapes, and interpolates missing values where possible. It retains recordings with lengths in `[92, 110)` and truncates them to 92 time steps. Files that fail parsing or filtering are skipped.
-
-The output `wifi_data/Brinkle/dataset.pkl` contains `data_list` and `label_dict`. Review the printed valid-sample count and class dictionary before training.
-
-## Load a batch
-
-```python
-from dataloaders.Brinkle.Brinkle_dataloader import Brinkle_dataloader
-
-train_loader, test_loader = Brinkle_dataloader(
-    root_path="wifi_data/Brinkle",
-    batch_size=32,
-    split_ratio=0.8,
-    num_workers=0,
-)
-
-x, y = next(iter(train_loader))
-print(x.shape)  # [batch, 92, features], time first
-print(y.shape)  # [batch, num_classes], one-hot labels
-
-# Convert to channels first if required by your model.
-x_channels_first = x.transpose(1, 2)
-```
-
-Spatial dimensions are flattened per time step: a `[92, 3, 3, 30]` recording becomes `[92, 270]`. The feature count depends on the source recording. All samples in a batch must have matching feature dimensions.
-
-The default split is 80/20 using seed 42. With `split_ratio=None` or `split_ratio>=1`, the function returns a **single** DataLoader instead of a pair. There is no additional normalization in the loader.
-
-Brinkle is not registered in the root `dataloader.py`; use this module directly.
-
-## Source and citation
-
-Please use the citation associated with the [University of Twente dataset record](https://research.utwente.nl/en/datasets/channel-state-information-wifi-traces-for-6-activities/) and its linked publication, *Dataset: Channel State Information for Different Activities, Participants and Days*, by Jeroen Klein Brinke and Nirvana Meratnia, 2019.
+</details>

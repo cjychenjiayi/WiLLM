@@ -1,64 +1,54 @@
 # UT-HAR
 
-A PyTorch loader for the prepared UT-HAR activity recognition data, using 7-class metadata and 250 time steps with 90 CSI features before optional temporal subsampling.
+[Dataset index](../../DATASETS.md) · [WiLLM 1.0](../../README.md) · [BibTeX](../../docs/datasets.bib)
 
-[All datasets](../../DATASETS.md) · Loader source
+## Download
 
-## Obtain and organize the data
+Open the [SenseFi data folder](https://drive.google.com/drive/folders/1R0R8SlVbLI1iUFQCzh_mH90H_4CW2iwt?usp=sharing) and select **UT_HAR**. Extract it under `wifi_data/` on Linux, preserving folder names. The [SenseFi instructions](https://github.com/xyanchen/WiFi-CSI-Sensing-Benchmark#download-processed-data) show the expected archive layout. The [original project](https://github.com/ermongroup/Wifi_Activity_Recognition) documents collection and conversion.
 
-Use the processed UT-HAR data linked from [SenseFi](https://github.com/xyanchen/WiFi-CSI-Sensing-Benchmark#run). The [original project](https://github.com/ermongroup/Wifi_Activity_Recognition) provides the dataset's research context.
+## Check the data
 
 ```text
-wifi_data/
-└── UT_HAR/
-    ├── data/
-    │   ├── X_train.csv
-    │   ├── X_val.csv
-    │   └── X_test.csv
-    └── label/
-        ├── y_train.csv
-        ├── y_val.csv
-        └── y_test.csv
+wifi_data/UT_HAR/
+├── data/   X_train.csv  X_val.csv  X_test.csv
+└── label/  y_train.csv  y_val.csv  y_test.csv
 ```
 
-Despite the `.csv` suffix, these files must contain NumPy binary arrays readable with `numpy.load`. Do not convert them to text CSV.
+The prepared files contain NumPy arrays despite the `.csv` suffix. Read them with `numpy.load(path, allow_pickle=False)`. Each example has 250 time steps and 90 features. Keep the three partitions separate for training, model selection and final evaluation.
 
-## Load a batch
+This seven-class collection is an additional resource outside the WiLLM 1.0 ten-task experiment.
 
-Run from the repository root:
+## What to cite
 
-```python
-from dataloaders.UT_HAR.UT_HAR_dataloader import get_UTHAR
+Siamak Yousefi et al., [A Survey on Behavior Recognition Using WiFi Channel State Information](https://doi.org/10.1109/mcom.2017.1700082) (*IEEE Communications Magazine*, 2017).
 
-train_loader, test_loader, name, params = get_UTHAR(
-    root="wifi_data", batch_size=32, crop_size=100,
-)
+For the prepared distribution, also cite Jianfei Yang et al., [SenseFi: A library and benchmark on deep-learning-empowered WiFi human sensing](https://doi.org/10.1016/j.patter.2023.100703) (*Patterns*, 2023).
 
-x, y = next(iter(train_loader))
-print(name, params)  # UT_HAR [250, 90, 7]
-print(x.shape)       # [batch, 9000], flattened 100 x 90 samples
-print(y.shape)       # [batch, 7] for the standard prepared labels
+<details>
+<summary>Copy BibTeX</summary>
 
-# Restore time and feature axes when your model needs them.
-x_time_first = x.reshape(x.shape[0], -1, 90)
-x_channels_first = x_time_first.transpose(1, 2)
+```bibtex
+@article{yousefi2017survey,
+  author     = {Yousefi, Siamak and Narui, Hirokazu and Dayal, Sankalp and Ermon, Stefano and Valaee, Shahrokh},
+  title      = {{A Survey on Behavior Recognition Using WiFi Channel State Information}},
+  journal    = {IEEE Communications Magazine},
+  year       = {2017},
+  volume     = {55},
+  number     = {10},
+  pages      = {98--104},
+  doi        = {10.1109/mcom.2017.1700082}
+}
+
+@article{yang2023sensefi,
+  author     = {Yang, Jianfei and Chen, Xinyan and Zou, Han and Lu, Chris Xiaoxuan and Wang, Dazhuo and Sun, Sumei and Xie, Lihua},
+  title      = {{SenseFi: A library and benchmark on deep-learning-empowered WiFi human sensing}},
+  journal    = {Patterns},
+  year       = {2023},
+  volume     = {4},
+  number     = {3},
+  pages      = {100703},
+  doi        = {10.1016/j.patter.2023.100703}
+}
 ```
 
-## Output and split behavior
-
-The function returns **four values** when the expected files exist. Its registry key is `UTHAR`.
-
-- Without cropping, each sample is flattened from `[250, 90]` to `[22500]`.
-- With `crop_size=100`, uniform temporal subsampling precedes flattening, producing `[9000]`.
-- `params` remains `[250, 90, 7]` even when cropping is enabled. Use the actual tensor shape to size your model.
-- Labels are one-hot encoded with width inferred from the maximum label plus one.
-- The evaluation loader combines the supplied validation and test sets.
-- Min-max normalization is computed separately for each loaded data array. The training loader uses `drop_last=True`.
-
-All six files are required. The missing-data path returns only `None, None, "UT_HAR"`; confirm the directory layout before unpacking four values.
-
-## Source and citation
-
-See the [original project](https://github.com/ermongroup/Wifi_Activity_Recognition) and [SenseFi](https://github.com/xyanchen/WiFi-CSI-Sensing-Benchmark) for dataset attribution and the prepared distribution.
-
-> Siamak Yousefi et al. *A Survey on Behavior Recognition Using WiFi Channel State Information*. IEEE Communications Magazine, 2017. [Paper](https://ieeexplore.ieee.org/document/8067693).
+</details>

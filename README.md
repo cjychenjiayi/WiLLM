@@ -9,7 +9,7 @@
   <a href="#willm-10-updates">Updates</a> ·
   <a href="#using-willm">Model</a> ·
   <a href="#widar3-performance">Performance</a> ·
-  <a href="#datasets-and-splits">Datasets</a> ·
+  <a href="DATASETS.md">Downloads &amp; citations</a> ·
   <a href="#citation">Citation</a>
 </p>
 
@@ -19,8 +19,11 @@ WiLLM learns from WiFi channel state information (CSI) across ten sensing tasks.
 
 ## WiLLM 1.0 updates
 
+**Version 1.0 focuses on training and inference infrastructure.** We measured how long it takes to load CSI, update the model and evaluate a saved checkpoint. The largest dataset, Widar3, serves as the timing benchmark.
+
 - **6.83× higher data loading throughput on Widar3.** The loader caches blocks aligned with the source HDF5 file. Subsequent runs memory-map those blocks.
 - **2.33× higher training throughput on Widar3.** The updated loop uses BF16 mixed precision and fused AdamW. [See the measurements](#widar3-performance).
+- **3.02× higher throughput for repeated Widar3 evaluation.** A second cache stores the model inputs after temporal pooling. All 52,906 predictions matched the reference run.
 - **Smaller classifiers.** Each classifier reads one 256-dimensional summary token. The 22-class Widar3 classifier has 5,654 parameters, including biases.
 - **Recording-aware splits.** WiFall windows that share frames stay together. Widar3 keeps all receiver views of the same gesture event on one side of the split.
 
@@ -28,14 +31,19 @@ WiLLM learns from WiFi channel state information (CSI) across ten sensing tasks.
 
 **Choose a checkpoint.** Use the joint checkpoint to switch among all ten tasks. For a single task, use its fine-tuned checkpoint. Each fine-tuning run starts from the same joint weights and updates the shared transformer, the selected encoder and its classifier.
 
-**Choose a task.** A single WiFall recording supports both action recognition and identification. Each window has 100 time steps and 52 subcarriers.
+### Example · NTU-Fi activity recognition
 
-| Question | Task key | Input shape | Output logits |
-| --- | --- | --- | --- |
-| What action occurred? | `WiFallact` | `[batch, 100, 52]` | `[batch, 5]` |
-| Who performed it? | `WiFallid` | `[batch, 100, 52]` | `[batch, 10]` |
+Start with the [NTU-Fi HAR download and file check](dataloaders/NTU_Datasets/HAR/README.md). The first test file in sorted order is `test_amp/box/box16.mat`. The joint checkpoint predicted **box** for this recording before task-specific fine-tuning.
 
-**Read the prediction.** Normalize the input with the task’s training statistics. Run the model in evaluation mode and use `logits.argmax(dim=-1)` to get one class index per window. Look up each index in the task’s label map.
+| Step | Value |
+| --- | --- |
+| Task key | `NTUHAR` |
+| Read the MATLAB field | `CSIamp` with shape `[342, 2000]` |
+| Select the first 114 channels and every eighth time step | `CSIamp[:114, ::8].T` with shape `[250, 114]` |
+| Normalize, add a batch dimension and classify | `[1, 250, 114]` → six logits |
+| Decode the largest logit | Class `0` → `box` |
+
+The class order is `box`, `circle`, `clean`, `fall`, `run`, `walk`. The [dataset guide](dataloaders/NTU_Datasets/HAR/README.md) includes the preprocessing constants and a runnable input check.
 
 <details>
 <summary>How the model turns a CSI window into a prediction</summary>
@@ -68,24 +76,37 @@ These are separate development benchmarks on Widar3. They measure individual ope
 
 </details>
 
+### Reusing pooled inputs
+
+The 1.0 checkpoint takes 100 time steps per Widar3 example. Caching those steps avoids reloading and averaging all 1,000 steps on every run. The following timings use the same joint checkpoint and the same split.
+
+| Operation | Existing block cache | Build pooled cache | Reuse pooled cache |
+| --- | ---: | ---: | ---: |
+| Stage 211,585 training examples on the GPU | 15.36 s | 38.48 s | 1.66 s |
+| Evaluate 52,906 test examples | 3.49 s | 12.03 s | 1.15 s |
+
+Repeated evaluation uses the median of six runs per path with FP32, batch size 256 and one RTX 6000D. Staging measures data preparation before training, averaged over two runs. Each cache build was timed once. The prepared training tensors and labels matched exactly. [Benchmark details](docs/performance.md)
+
 ## Datasets and splits
 
-Start with [NTU-Fi HAR](dataloaders/NTU_Datasets/README.md) for a six-class activity recognition example. Keep the original `train_amp/` and `test_amp/` directories and their class folders. The table lists the sample counts used in the WiLLM 1.0 split audit. Paired tasks use the same rows.
+**[Data downloads, preparation and citations](DATASETS.md)** · [BibTeX](docs/datasets.bib)
+
+The table lists the sample counts used in the WiLLM 1.0 split audit. Paired tasks use the same rows.
 
 | Data source | Task keys | Train | Test |
 | --- | --- | ---: | ---: |
-| [NTU-Fi HAR](dataloaders/NTU_Datasets/README.md) | `NTUHAR` | 936 | 264 |
-| [NTU-Fi HumanID](dataloaders/NTU_Datasets/README.md) | `NTUHumanID` | 294 | 546 |
+| [NTU-Fi HAR](dataloaders/NTU_Datasets/HAR/README.md) | `NTUHAR` | 936 | 264 |
+| [NTU-Fi HumanID](dataloaders/NTU_Datasets/HumanID/README.md) | `NTUHumanID` | 294 | 546 |
 | [RF-Net](dataloaders/RFNet/README.md) | `RFNet` | 9,600 | 2,400 |
 | [XRF55](dataloaders/XRF55_repo/README.md) | `Xrf55` | 17,600 | 4,400 |
-| [WiCount](dataloaders/AI_RAN_Datasets/README.md) | `WiCount` | 624 | 156 |
-| [WiFall](dataloaders/AI_RAN_Datasets/README.md) | `WiFallact`, `WiFallid` | 1,414 | 348 |
-| [WiGesture](dataloaders/AI_RAN_Datasets/README.md) | `WiGestureact`, `WiGestureid` | 2,214 | 554 |
-| Widar3 | `Widar3` | 211,585 | 52,906 |
+| [WiCount](dataloaders/AI_RAN_Datasets/WiCount/README.md) | `WiCount` | 624 | 156 |
+| [WiFall](dataloaders/AI_RAN_Datasets/WiFall/README.md) | `WiFallact`, `WiFallid` | 1,414 | 348 |
+| [WiGesture](dataloaders/AI_RAN_Datasets/WiGesture/README.md) | `WiGestureact`, `WiGestureid` | 2,214 | 554 |
+| [Widar3](dataloaders/Widar3/README.md) | `Widar3` | 211,585 | 52,906 |
 
 **Split checks.** We fit normalization statistics on training data and reuse them at evaluation. We checked for exact duplicates before temporal pooling. Across all ten tasks, zero complete windows and zero individual frames appeared in both training and test data. A person or environment can appear in both sets.
 
-**Data access.** The [dataset catalog](DATASETS.md) links to source and preparation notes. WiCount, WiFall and WiGesture require locally prepared arrays. The packed Widar3 file is also required locally. The original guides describe file layouts and earlier loader APIs.
+**Data access.** The authors distribute [WiCount, WiFall and WiGesture](dataloaders/AI_RAN_Datasets/README.md) as CSV recordings. The [Widar3 guide](dataloaders/Widar3/README.md) describes how raw captures become the model’s 100-step inputs.
 
 ## Citation
 
