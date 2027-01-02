@@ -1,0 +1,252 @@
+{
+  "RFNet": {
+    "train": 9600,
+    "test": 2400,
+    "split": {
+      "train": "0fb31292293fa9c169ca5583aa73e00251ade43edc8eb55a10d6129eb194677e",
+      "test": "70c0b92010aee51ee83f960d81366cf2ccca15f20553c666c75534298300efa0",
+      "labels": {}
+    },
+    "stats": [
+      7.816539217631022,
+      6.593005601216568
+    ],
+    "hashes": {
+      "train": {
+        "x": "4e239830d51f73b8f9750dbe16add591f88100d6f2eb26aba2ab6f1d7b3c32f4",
+        "y": "14efec8b50ff482a016f4d7a40391600c00ca1f29cc0ebba22e241c7980634e0"
+      },
+      "test": {
+        "x": "8528f639ae8752ff58da1f48006b3d30ab5e28dbe0f6261de26ec68466c4f7d6",
+        "y": "0548a477319f4aaa678ee57e1f6f94e202820a5813d3a6a4c1fddd978788ecb7"
+      }
+    }
+  },
+  "Xrf55": {
+    "train": 17600,
+    "test": 4400,
+    "split": {
+      "train": "471c59c13895562167271d9f1050cfe7a9f27125d34614f901fe93cc751cee52",
+      "test": "4998a429f7969afc8910b0415cf844bdbe6d88f9d96702f92cae9e950a237c39",
+      "labels": {}
+    },
+    "stats": [
+      8.79180118560791,
+      4.8682159346811975
+    ],
+    "hashes": {
+      "train": {
+        "x": "17e7d1b51e59684ac9dc33e983c2c4280ddc22a92942e1fa0d1a469e894e313a",
+        "y": "953aa6ccdb781a3ab7f3cdb73a605c72f3b8e7540733fec1231fa2ef82f8ebea"
+      },
+      "test": {
+        "x": "f4974f1523e77197792db6fa118d7e18f2735f7c83bb90705df4686c429eb427",
+        "y": "eda793b2e060f51624b4533e43a85f7e01cc99b04759b8298947c80c1ae08dad"
+      }
+    }
+  },
+  "NTUHumanID": {
+    "train": 294,
+    "test": 546,
+    "split": {
+      "train": "2ca0815a74c550f60b1d3b171ff7a28f62937c2d0ea805ca90f96d82b32fc54e",
+      "test": "001b6ee6bb93210b22e6fbd9397120f7f6a704a77d05a6ee998d1081d332e582",
+      "labels": {
+        "001": 0,
+        "002": 1,
+        "003": 2,
+        "004": 3,
+        "005": 4,
+        "006": 5,
+        "007": 6,
+        "008": 7,
+        "009": 8,
+        "010": 9,
+        "011": 10,
+        "012": 11,
+        "013": 12,
+        "015": 13
+      }
+    },
+    "stats": [
+      -0.8213518926886474,
+      1.1300987878058457
+    ],
+    "hashes": {
+      "train": {
+        "x": "22128f2e98a97347a01d8b553b2557105a5ba48e405ba36513fe2e6a36b1ae86",
+        "y": "38fa1b574b290b31a1039e51084c56e6877232ae75a74b7d7c6d193ad6138891"
+      },
+      "test": {
+        "x": "a9128740d1028967cdb607d2f62475f79af5fcbc9578935ec184c241d7565896",
+        "y": "12db6c56d7a259151935178d96d2fabf27fb7362590f894300f98ec3d803c4b9"
+      }
+    }
+  },
+  "NTUHAR": {
+    "train": 936,
+    "test": 264,
+    "split": {
+      "train": "ae33b885577e554686d0bcfd6b020bc6a81c7273d6819ace4df25edc66e00033",
+      "test": "49d66e1d8129cd97b27e7f2550bea454f14c02b02cc6f057ae677178e594bbe9",
+      "labels": {
+        "box": 0,
+        "circle": 1,
+        "clean": 2,
+        "fall": 3,
+        "run": 4,
+        "walk": 5
+      }
+    },
+    "stats": [
+      -0.24395795395741096,
+      1.0825297107058791
+    ],
+    "hashes": {
+      "train": {
+        "x": "bd3112a03d3196c6106a6e0132f7a7339a09fcaee3d2915f5197f1d98b41886c",
+        "y": "aec1577efc11d2dc28aeb96198f809c0cbe508edf0e14d873f7281271672db2e"
+      },
+      "test": {
+        "x": "e709fcda9b73e90098e741e4099702fada1799f77d95673215940506afc4adce",
+        "y": "189bf80d4ebf5a5ad4d8c27652af42451bed628859d2e889f2f966cfa2d600b4"
+      }
+    }
+  },
+  "WiCount": {
+    "train": 624,
+    "test": 156,
+    "split": {
+      "train": "6ed422a95c1bb97681a5b1f3b4afae3f80c85bfe050e758a1f4e7cb220c34d94",
+      "test": "53b31ac1f6f6b59cd20292f2fd0e660ff73b47b8c26d93c115cb4f6c99c44c3a",
+      "labels": {}
+    },
+    "stats": [
+      13.842568495334723,
+      5.855690680972982
+    ],
+    "hashes": {
+      "train": {
+        "x": "3b8b4a63bb96b4dac7bb7980008c24deb9918ff6a9c2f524fcc63930785cba42",
+        "y": "cdbc9fea15cf7f5e12620b1f0ff9c42bdab5ed3f46a7b14c06c857d4d1610d7d"
+      },
+      "test": {
+        "x": "e0cf8a48919bb2b9b9ad7b1aaba0551ea5226b2a3d8b3be2743bc3ebff25596d",
+        "y": "f53d87b706d11be07aac0999b21fd757b7fbf61b86342a9aeac9ad47171f08a3"
+      }
+    }
+  },
+  "WiFallact": {
+    "train": 1414,
+    "test": 348,
+    "split": {
+      "train": "6b3d1e9682e7e6a525602edfec1467e0c7327353c73b5294ac803cef4b5274a9",
+      "test": "9af05d7d685bb29a1b01a1c6a969b093f1901e87f5d3760c2578167c27354b89",
+      "labels": {}
+    },
+    "stats": [
+      14.602033530131425,
+      6.023690197112087
+    ],
+    "hashes": {
+      "train": {
+        "x": "40230ba20cb74550f378690514ab330eabd7e7785a875af966c7593dec7f74e0",
+        "y": "7d680c1dd2a7fbcdf031f548e345521a6aef0dc363854b14e0e21b3d14bada7b"
+      },
+      "test": {
+        "x": "7f2e7a75dcac10d7ef969f32159abe27fdd88ec40db81540d77811da89ec4666",
+        "y": "9f50a73739ac22019ae2e7cce6dc7ca28a6b5690641432e41a6811912fa08049"
+      }
+    }
+  },
+  "WiGestureact": {
+    "train": 2214,
+    "test": 554,
+    "split": {
+      "train": "5fca7d944657fda0202832864c4179602c8a9ce1c4a7c21440d3490ca462cfb1",
+      "test": "218555ce09d1023713812d77ec2d360bc0ae46ca42e1d37e59b5533b36a6ced0",
+      "labels": {}
+    },
+    "stats": [
+      13.595685826192165,
+      5.963306172359834
+    ],
+    "hashes": {
+      "train": {
+        "x": "c7f54844f5c0982faa34770531268e28769aa8bb92b2f06687a181805417e422",
+        "y": "4ddba1be1728a554471ff843144b5ad9963777756e6b393555bdf76a932591a8"
+      },
+      "test": {
+        "x": "350ab4f3587e56b4b0fce07b36a6c7e9178296d11987ff3ae403ed31b98bc2b3",
+        "y": "dbca11c56499f8317f5a07cd11571b9484c82bd43746d20789ecc6245b81b15e"
+      }
+    }
+  },
+  "WiFallid": {
+    "train": 1414,
+    "test": 348,
+    "split": {
+      "train": "6b3d1e9682e7e6a525602edfec1467e0c7327353c73b5294ac803cef4b5274a9",
+      "test": "9af05d7d685bb29a1b01a1c6a969b093f1901e87f5d3760c2578167c27354b89",
+      "labels": {}
+    },
+    "stats": [
+      14.602033530131425,
+      6.023690197112087
+    ],
+    "hashes": {
+      "train": {
+        "x": "40230ba20cb74550f378690514ab330eabd7e7785a875af966c7593dec7f74e0",
+        "y": "f37710685d92aede895e4424f139021152212acca3070e94af0f1107d76d9ff1"
+      },
+      "test": {
+        "x": "7f2e7a75dcac10d7ef969f32159abe27fdd88ec40db81540d77811da89ec4666",
+        "y": "cef8db599bfbf578428a5c97640fead27f8b508b30f48e778c1c164782f14f64"
+      }
+    }
+  },
+  "WiGestureid": {
+    "train": 2214,
+    "test": 554,
+    "split": {
+      "train": "5fca7d944657fda0202832864c4179602c8a9ce1c4a7c21440d3490ca462cfb1",
+      "test": "218555ce09d1023713812d77ec2d360bc0ae46ca42e1d37e59b5533b36a6ced0",
+      "labels": {}
+    },
+    "stats": [
+      13.595685826192165,
+      5.963306172359834
+    ],
+    "hashes": {
+      "train": {
+        "x": "c7f54844f5c0982faa34770531268e28769aa8bb92b2f06687a181805417e422",
+        "y": "452f43a6ef8f1eba165a69d0813616b5f168c9ac7814912db17c3e1770e61d6b"
+      },
+      "test": {
+        "x": "350ab4f3587e56b4b0fce07b36a6c7e9178296d11987ff3ae403ed31b98bc2b3",
+        "y": "766fe510bc29bd44297ed89279a6e67e031b9958fbb1a5c57c1149f5ac95fcd6"
+      }
+    }
+  },
+  "Widar3": {
+    "train": 211585,
+    "test": 52906,
+    "split": {
+      "train": "c04c7850851da4300193066a3415c3dd2b5e50a61b3197a5a36d27b409ba7926",
+      "test": "fcec6eb2c831c0e049b9ba6d9dd93a8affa037d265ec92c0812e82e05921df1e",
+      "labels": {}
+    },
+    "stats": [
+      -0.002293114949238374,
+      1.0003171107165527
+    ],
+    "hashes": {
+      "train": {
+        "y": "c7aa4dd879ff6d18fa03ee563876b942a39fb7f0166275b3cac06c5d87c76079"
+      },
+      "test": {
+        "y": "ad371532e5cf0dec62c4541cede41be6716b349e4e5b24d2aa27558a2b34f18a"
+      }
+    }
+  }
+}
