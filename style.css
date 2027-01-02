@@ -1060,37 +1060,15 @@ footer {
 .axis a:hover {
   color: #fff;
 }
-.legend {
-  float: right;
-  margin-top: -19px;
-  display: flex;
-  gap: 20px;
-  color: var(--muted);
-  font-size: 13px;
-}
-.legend span {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-.legend span:before {
-  content: "";
-  width: 23px;
-  height: 4px;
-  border-radius: 3px;
-  background: #354462;
-}
-.legend span + span:before {
-  background: linear-gradient(90deg, #69efd9, #64dafe, #88adff, #bd9fff);
+.metrics .basis {
+  display: block;
+  margin-top: 3px;
+  color: var(--accent);
 }
 #sequence {
   scroll-margin-top: 150px;
 }
 @media (max-width: 740px) {
-  .legend {
-    float: none;
-    margin-top: 13px;
-  }
   .jump {
     padding-left: 8px;
     font-size: 11px;

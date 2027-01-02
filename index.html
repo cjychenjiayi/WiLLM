@@ -135,10 +135,11 @@
             ></a>
           </div>
           <p>Widar3 &nbsp;·&nbsp; NVIDIA RTX 6000D &nbsp;·&nbsp; Warm caches</p>
-          <div class="legend"><span>Original</span><span>WiLLM 1.0</span></div>
+
           <div class="metrics">
             <div>
               <h3>Data loading</h3>
+              <small class="basis">WiLLM v0.1 → v1.0</small>
               <strong>6.83×</strong>
               <div class="compare" aria-hidden="true" style="--ratio: 14.65%"></div>
               <p><span>306.31</span> → 44.87 ms</p>
@@ -146,33 +147,39 @@
             </div>
             <div>
               <h3>Training step</h3>
+              <small class="basis">WiLLM v0.1 → v1.0</small>
               <strong>2.33×</strong>
               <div class="compare" aria-hidden="true" style="--ratio: 42.83%"></div>
               <p><span>309.95</span> → 132.75 ms</p>
               <small>Per step, batch size 256</small>
             </div>
             <div>
-              <h3>Repeated evaluation</h3>
-              <strong>3.02×</strong>
-              <div class="compare" aria-hidden="true" style="--ratio: 33.08%"></div>
-              <p><span>3.4865</span> → 1.1533 s</p>
-              <small>52,906 examples</small>
-            </div>
-            <div>
               <h3>Peak GPU memory</h3>
+              <small class="basis">WiLLM v0.1 → v1.0</small>
               <strong>−38.1%</strong>
               <div class="compare" aria-hidden="true" style="--ratio: 61.88%"></div>
               <p><span>18.86</span> → 11.67 GiB</p>
               <small>During training</small>
             </div>
+            <div>
+              <h3>v1.0 evaluation</h3>
+              <small class="basis">Block → pooled cache</small>
+              <strong>3.02×</strong>
+              <div class="compare" aria-hidden="true" style="--ratio: 33.08%"></div>
+              <p><span>3.4865</span> → 1.1533 s</p>
+              <small>52,906 test examples</small>
+            </div>
           </div>
           <details>
-            <summary>What changed in WiLLM 1.0?</summary>
+            <summary>What changed from WiLLM v0.1 to v1.0?</summary>
             <p>
-              The loader caches HDF5 blocks. Joint training uses BF16 mixed precision and fused AdamW.
-              Repeated evaluation reuses time-pooled inputs. With an existing block cache, building the
-              pooled cache and evaluating once took 12.03 seconds. Each timing above compares the
-              original and updated implementations of one operation.
+              WiLLM v1.0 replaces per-sample loading with cached HDF5 blocks and switches from FP32
+              training to BF16 mixed precision with fused AdamW.
+            </p>
+            <p>
+              The 3.02× result compares two caches within v1.0. Evaluating the same checkpoint on 52,906
+              examples took 3.4865 s with cached blocks and 1.1533 s with cached pooled inputs. Building
+              the pooled cache from existing blocks and evaluating once took 12.03 s.
             </p>
             <a
               class="more"
